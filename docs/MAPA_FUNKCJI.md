@@ -6,8 +6,8 @@ Wygenerowano skryptem `scripts/gen_feature_map.py`. Nic nie było testowane na f
 
 - **wymaga urządzenia (ADB/Fastboot) – nietestowana na telefonie**: 104
 - **pełna**: 98
-- **przez narzędzie zewnętrzne – nietestowana na telefonie**: 31
-- **natywna, testy na symulatorze, nietestowana na sprzęcie**: 18
+- **przez narzędzie zewnętrzne – nietestowana na telefonie**: 27
+- **natywna, testy na symulatorze, nietestowana na sprzęcie**: 22
 - **wymaga sprzętu – nietestowana**: 8
 - **pominięta na życzenie użytkownika**: 1
 
@@ -116,10 +116,10 @@ Wygenerowano skryptem `scripts/gen_feature_map.py`. Nic nie było testowane na f
 | Punkt katalogu | Akcja (GUI) | Moduł | Status |
 |---|---|---|---|
 | Odczyt informacji o firmware. | Informacje o firmware | `firmware.detect` | pełna |
-| Pobieranie firmware. | Pobieranie firmware | `firmware.providers.http_download` | przez narzędzie zewnętrzne – nietestowana na telefonie |
-| Wyszukiwanie firmware według modelu. | Wyszukiwanie firmware | `firmware.providers` | przez narzędzie zewnętrzne – nietestowana na telefonie |
-| Wyszukiwanie firmware według regionu. | Wyszukiwanie firmware | `firmware.providers` | przez narzędzie zewnętrzne – nietestowana na telefonie |
-| Wyszukiwanie firmware według wersji. | Wyszukiwanie firmware | `firmware.providers` | przez narzędzie zewnętrzne – nietestowana na telefonie |
+| Pobieranie firmware. | Pobieranie firmware; Rozpoznawanie oficjalnych linków (Xiaomi, Motorola); Deszyfrowanie Samsung .enc2/.enc4 | `firmware.providers.samsung_fus, firmware.providers.http_download` | natywna, testy na symulatorze, nietestowana na sprzęcie |
+| Wyszukiwanie firmware według modelu. | Wyszukiwanie firmware | `firmware.providers` | natywna, testy na symulatorze, nietestowana na sprzęcie |
+| Wyszukiwanie firmware według regionu. | Wyszukiwanie firmware | `firmware.providers` | natywna, testy na symulatorze, nietestowana na sprzęcie |
+| Wyszukiwanie firmware według wersji. | Wyszukiwanie firmware | `firmware.providers` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Rozpoznawanie plików firmware. | Rozpoznawanie plików firmware | `firmware.detect.identify` | pełna |
 | Rozpakowywanie archiwów firmware. | Rozpakowywanie archiwów | `firmware.detect.extract_archive` | pełna |
 | Weryfikacja sum kontrolnych MD5. | Weryfikacja MD5 | `firmware.checksums` | pełna |

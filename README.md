@@ -27,7 +27,7 @@ git clone https://github.com/solaris156/gsm-toolkit.git && cd gsm-toolkit
 ./scripts/install_debian.sh      # apt (adb, fastboot, heimdall, ...), venv, reguły udev, grupy plugdev/dialout
 gsm-toolkit
 ```
-Ręcznie: `python3 -m venv venv && . venv/bin/activate && pip install -r requirements.txt && python -m gsm_toolkit`.
+Ręcznie: `python3 -m venv venv && . venv/bin/activate && pip install -r requirements.txt && python -m gsm_toolkit` (`cryptography` jest potrzebne do deszyfrowania firmware Samsung).
 Narzędzia opcjonalne: `pip install edlclient mtkclient`, a także spd_dump, samloader i odin4 (status oraz instrukcje instalacji są na pulpicie).
 Windows: sekcja „Sterowniki i środowisko” podaje instrukcje dla sterowników (Google USB, Qualcomm, MediaTek, Unisoc, Samsung).
 
@@ -65,6 +65,17 @@ urządzeń w `tests/` (**nietestowane na sprzęcie**):
   ESN, status (tryb RF, SID/NID), odczyt elementów NV wyłącznie do odczytu (IMEI/MEID zawsze pomijane), kopia NV,
   porównanie dwóch kopii i eksport do CSV.
 
+## Dostawcy firmware
+- **Samsung FUS** (`firmware/providers/samsung_fus.py`, wymaga `cryptography`): nonce i podpis autoryzacji,
+  sprawdzanie najnowszej wersji (BinaryInform), inicjalizacja i pobieranie z wznawianiem (`.part` + Range),
+  deszyfrowanie `.enc4` (klucz z LOGIC_CHECK) i `.enc2` (klucz z regionu/modelu/wersji) z kontrolą paddingu.
+  Akcje `fw.download` (model SM-… → FUS) i `fw.decrypt`. Testy wyłącznie na symulowanym serwerze —
+  **nietestowane na prawdziwym serwerze Samsunga**; dla części modeli serwer wymaga IMEI/numeru seryjnego
+  własnego urządzenia.
+- **Linki Xiaomi i Motorola** (`firmware/providers/vendor_links.py`, akcja `fw.link`): rozpoznawanie offline
+  oficjalnych linków (model/kod urządzenia, wersja, region, typ paczki). Pobieranie tylko z oficjalnych hostów —
+  linki z mirrorów są odrzucane.
+
 ## Mapa funkcji
 Pełna tabela „punkt katalogu → akcja → moduł → status” jest w **[docs/MAPA_FUNKCJI.md](docs/MAPA_FUNKCJI.md)**
 (generowana przez `scripts/gen_feature_map.py`). Podsumowanie 260 punktów:
@@ -73,8 +84,8 @@ Pełna tabela „punkt katalogu → akcja → moduł → status” jest w **[doc
 |---|---|
 | pełna (czysty Python, testy syntetyczne) | 98 |
 | wymaga urządzenia (ADB/Fastboot), nietestowana na telefonie | 104 |
-| przez narzędzie zewnętrzne, nietestowana na telefonie | 31 |
-| natywna, testy na symulatorze, nietestowana na sprzęcie | 18 |
+| przez narzędzie zewnętrzne, nietestowana na telefonie | 27 |
+| natywna, testy na symulatorze, nietestowana na sprzęcie | 22 |
 | wymaga sprzętu, nietestowana | 8 |
 | pominięta na życzenie użytkownika (licencje) | 1 |
 

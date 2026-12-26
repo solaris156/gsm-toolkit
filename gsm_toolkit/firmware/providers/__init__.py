@@ -75,7 +75,7 @@ def http_download(url: str, outdir: Path, sha256: str = "", progress=None, timeo
 
 
 class SamsungFotaProvider(Provider):
-    """Publiczny serwer FOTA Samsung (version.xml) — najnowsza wersja i historia; pobieranie przez samloader."""
+    """Publiczny serwer FOTA Samsung (version.xml) — najnowsza wersja i historia; pobieranie natywnym klientem FUS."""
     name = "Samsung FOTA"
     brands = ("samsung",)
     URL = "https://fota-cloud-dn.ospserver.net/firmware/{region}/{model}/version.xml"
@@ -95,7 +95,7 @@ class SamsungFotaProvider(Provider):
         latest = root.find(".//latest")
         if latest is not None and latest.text:
             out.append(FirmwareResult("Samsung FOTA", model, region, latest.text.strip(), latest.attrib.get("o", ""),
-                                      note="najnowsza; pobieranie: samloader"))
+                                      note="najnowsza; pobieranie: Samsung FUS"))
         for v in root.findall(".//upgrade/value"):
             if v.text:
                 out.append(FirmwareResult("Samsung FOTA", model, region, v.text.strip(), note="historia"))
@@ -104,6 +104,11 @@ class SamsungFotaProvider(Provider):
         return out
 
     def download(self, result: FirmwareResult, outdir: Path, progress=None) -> Path:
+        import importlib.util
+        if importlib.util.find_spec("cryptography"):
+            from gsm_toolkit.firmware.providers.samsung_fus import fus_download_decrypt
+            res = fus_download_decrypt(result.model, result.region, result.version, outdir, progress=progress)
+            return Path(res.get("odszyfrowano") or res["pobrano"])
         tool = TOOLS["samloader"]
         cmd = tool.find()
         if not cmd:

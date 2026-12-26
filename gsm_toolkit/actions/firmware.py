@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from gsm_toolkit.actions.base import DEVICE, EXTERNAL, FULL, Action, Param, RunCtx, names_param, out_dir
+from gsm_toolkit.actions.base import DEVICE, EXTERNAL, FULL, NATIVE, Action, Param, RunCtx, names_param, out_dir
 
 S = "firmware"
 FW = Param("path", "Plik lub katalog firmware", "file", required=True)
@@ -23,18 +23,57 @@ def _search(c: RunCtx):
     return search_all(model, c.p("region", ""), c.p("version", ""), c.p("brand", ""))
 
 
+def _samsung_fus(c: RunCtx, outdir: Path):
+    from gsm_toolkit.firmware.providers import SamsungFotaProvider
+    from gsm_toolkit.firmware.providers.samsung_fus import fus_download_decrypt
+    model, region = c.p("model", "").upper(), c.p("region", "").upper()
+    model = model if model.startswith("SM-") else "SM-" + model
+    if not region:
+        raise ValueError("Samsung FUS wymaga regionu CSC (np. XEO)")
+    version = c.p("version", "")
+    if not version or version.count("/") < 2:
+        hits = SamsungFotaProvider().search(model, region, version)
+        if not hits:
+            raise ValueError("Serwer FOTA nie zwrócił wersji dla tego modelu/regionu")
+        version = hits[0].version
+    if not c.op.guard(f"Pobranie oficjalnego firmware {model}/{region} {version} z serwera Samsung FUS"):
+        return {"dry_run": True, "model": model, "region": region, "wersja": version}
+    return fus_download_decrypt(model, region, version, outdir, c.p("imei", ""), c.op.progress,
+                                decrypt=bool(c.p("decrypt", True)))
+
+
 def _download(c: RunCtx):
     from gsm_toolkit.firmware.providers import http_download, search_all
     outdir = out_dir(c, "outdir", "firmware")
     url = c.p("url")
     if url:
-        return str(http_download(url, outdir, c.p("sha256", ""), progress=c.op.progress))
+        from gsm_toolkit.firmware.providers.vendor_links import recognize_link
+        info = recognize_link(url)
+        c.log(f"Link: {info['źródło']}")
+        if not info["oficjalny"] and not c.op.guard(f"Pobranie z nieoficjalnego hosta {info['host']}"):
+            return {"dry_run": True, "link": info}
+        return {"link": info, "plik": str(http_download(url, outdir, c.p("sha256", ""), progress=c.op.progress))}
+    if c.p("model", "").upper().startswith("SM-") or c.p("brand", "").lower() == "samsung":
+        return _samsung_fus(c, outdir)
     res = search_all(c.p("model", ""), c.p("region", ""), c.p("version", ""), c.p("brand", ""))
     hit = next((r for r in res["wyniki"] if r.get("url")), None)
     if not hit:
         return {"komunikat": "Brak bezpośredniego linku do pobrania — użyj adresu z wyników wyszukiwania "
                              "lub strony producenta.", **res}
     return str(http_download(hit["url"], outdir, hit.get("sha256", ""), progress=c.op.progress))
+
+
+def _link(c: RunCtx):
+    from gsm_toolkit.firmware.providers.vendor_links import recognize_link
+    return [recognize_link(u) for u in str(c.p("url")).replace(";", "\n").splitlines() if u.strip()]
+
+
+def _decrypt(c: RunCtx):
+    from gsm_toolkit.firmware.providers.samsung_fus import decrypt_file, enc2_key, enc4_key, normalize_version
+    p = c.path("path")
+    ver = normalize_version(c.p("version"))
+    key = enc4_key(ver, c.p("factory")) if p.suffix == ".enc4" else enc2_key(ver, c.p("model").upper(), c.p("region").upper())
+    return str(decrypt_file(p, key, Path(c.p("out") or p.with_suffix("")), c.op.progress))
 
 
 def _identify(c: RunCtx):
@@ -267,13 +306,25 @@ ACTIONS = [
     Action("fw.search", S, "Wyszukiwanie firmware", _search,
            [Param("model", "Model", required=True, placeholder="SM-A525F"), Param("region", "Region / CSC", placeholder="XEO"),
             Param("version", "Wersja (opcjonalnie)"), Param("brand", "Producent (opcjonalnie)")],
-           status=EXTERNAL, description="Dostawcy: lokalna baza, Samsung FOTA, strony producentów (fallback).",
+           status=NATIVE, description="Dostawcy: lokalna baza, Samsung FOTA (version.xml), strony producentów (fallback).",
            covers=["Wyszukiwanie firmware według modelu.", "Wyszukiwanie firmware według regionu.",
                    "Wyszukiwanie firmware według wersji."], module="firmware.providers"),
     Action("fw.download", S, "Pobieranie firmware", _download,
            [Param("url", "Bezpośredni URL (opcjonalnie)"), Param("sha256", "Oczekiwany SHA-256"),
-            Param("model", "Model"), Param("region", "Region"), Param("version", "Wersja"), OUT],
-           status=EXTERNAL, covers=["Pobieranie firmware."], module="firmware.providers.http_download"),
+            Param("model", "Model"), Param("region", "Region"), Param("version", "Wersja (puste = najnowsza)"),
+            Param("imei", "IMEI/nr seryjny własnego urządzenia (jeśli serwer FUS wymaga)"),
+            Param("decrypt", "Odszyfruj .enc2/.enc4", "bool", True), OUT],
+           status=NATIVE, description="Samsung: natywny klient FUS (pobieranie + deszyfrowanie .enc4); "
+                                      "inne marki: oficjalny URL z rozpoznaniem hosta.",
+           covers=["Pobieranie firmware."], module="firmware.providers.samsung_fus, firmware.providers.http_download"),
+    Action("fw.link", S, "Rozpoznawanie oficjalnych linków (Xiaomi, Motorola)", _link,
+           [Param("url", "Link(i) lub nazwy plików (rozdzielone ; lub nową linią)", "multiline", required=True)],
+           status=FULL, covers=["Pobieranie firmware."], module="firmware.providers.vendor_links"),
+    Action("fw.decrypt", S, "Deszyfrowanie Samsung .enc2/.enc4", _decrypt,
+           [Param("path", "Plik .enc2/.enc4", "file", required=True), Param("version", "Wersja PDA/CSC/MODEM", required=True),
+            Param("factory", "LOGIC_VALUE_FACTORY (dla .enc4)"), Param("model", "Model (dla .enc2)"),
+            Param("region", "Region (dla .enc2)"), Param("out", "Plik wyjściowy", "save")],
+           status=FULL, covers=["Pobieranie firmware."], module="firmware.providers.samsung_fus.decrypt_file"),
     Action("fw.identify", S, "Rozpoznawanie plików firmware", _identify,
            [Param("path", "Plik lub katalog", "file", required=True)], status=FULL,
            covers=["Rozpoznawanie plików firmware."], module="firmware.detect.identify"),
