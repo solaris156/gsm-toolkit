@@ -77,7 +77,12 @@ def _sideload(c: RunCtx):
 def _download(c: RunCtx):
     from gsm_toolkit.platforms.samsung import diagnose_download_mode
     from gsm_toolkit.protocols.heimdall import detect
-    return {"heimdall": detect(), "diagnostyka": diagnose_download_mode()}
+    res = {"heimdall": detect(), "diagnostyka": diagnose_download_mode()}
+    if c.p("query"):
+        from gsm_toolkit.actions.samsung import odin_info
+        info = odin_info(c, with_pit=False)
+        res["odin"] = info
+    return res
 
 
 def _edl(c: RunCtx):
@@ -170,8 +175,10 @@ ACTIONS = [
     Action("modes.sideload", S, "Sideload pakietu ZIP", _sideload, dangerous=True,
            params=[Param("zip", "Pakiet OTA (ZIP)", "file", filter="ZIP (*.zip)", required=True)],
            covers=["Obsługa Sideload."], module="protocols.adb.sideload"),
-    Action("modes.download", S, "Samsung Download Mode", _download, status=EXTERNAL,
-           covers=["Obsługa Download Mode."], module="protocols.heimdall, platforms.samsung"),
+    Action("modes.download", S, "Samsung Download Mode", _download, status=NATIVE,
+           params=[Param("query", "Połącz (ODIN/LOKE, sesja, typ urządzenia)", "bool", False),
+                   Param("dvif", "Zapytanie DVIF", "bool", False)],
+           covers=["Obsługa Download Mode."], module="protocols.native.odin, protocols.heimdall"),
     Action("modes.edl", S, "Qualcomm EDL / Firehose", _edl, status=NATIVE,
            params=[Param("query", "Odpytaj przez Sahara/Firehose", "bool", False),
                    Param("loader", "Programmer (opcjonalnie)", "file", filter="Programmer (*.elf *.mbn *.bin)"),

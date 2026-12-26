@@ -39,7 +39,7 @@ python3 -m gsm_toolkit --smoke
 
 ## Struktura
 `gsm_toolkit/core` (konfiguracja, SQLite, logi, raporty, użytkownicy, profile, wtyczki, aktualizacje, i18n, bezpieczeństwo),
-`protocols` (adb, fastboot, edl, native — Sahara/Firehose, MTK BROM, Unisoc BSL, mtk, unisoc, heimdall, diag, usb, mtp), `firmware` (payload, sparse, tar.md5, lz4, scatter,
+`protocols` (adb, fastboot, edl, native — Sahara/Firehose, MTK BROM, Unisoc BSL, Odin, mtk, unisoc, heimdall, diag, usb, mtp), `firmware` (payload, sparse, tar.md5, lz4, scatter,
 rawprogram, pac, kdz, ofp, formaty producentów, dostawcy firmware), `storage` (gpt, ext4, obrazy, pamięć), `platforms`,
 `android`, `service`, `drivers`, `actions` (katalog akcji GUI), `gui`, `plugins` (przykładowa wtyczka).
 
@@ -58,6 +58,9 @@ urządzeń w `tests/` (**nietestowane na sprzęcie**):
 - **Unisoc/Spreadtrum BSL** (pyusb, 1782:4D00): ramki HDLC 0x7E z escapingiem, CRC16 BootROM i suma kontrolna FDL,
   wersja BootROM/FDL1, CONNECT, wysyłanie i uruchamianie FDL1/FDL2 wprost z pliku PAC (dry-run + potwierdzenie),
   chipset z nazwy produktu PAC. Odczyt i flash partycji dalej przez spd_dump.
+- **Samsung Odin/LOKE** (pyusb, 04E8:685D), tylko odczyt: opcjonalne DVIF (model, wersja, region), handshake
+  ODIN → LOKE, sesja (wersja protokołu), typ urządzenia, pobranie PIT w częściach po 500 B z analizą, zamknięcie
+  sesji. Flashowanie dalej przez heimdall/odin4 (natywny flash celowo nie został dodany).
 
 ## Mapa funkcji
 Pełna tabela „punkt katalogu → akcja → moduł → status” jest w **[docs/MAPA_FUNKCJI.md](docs/MAPA_FUNKCJI.md)**
@@ -67,8 +70,8 @@ Pełna tabela „punkt katalogu → akcja → moduł → status” jest w **[doc
 |---|---|
 | pełna (czysty Python, testy syntetyczne) | 98 |
 | wymaga urządzenia (ADB/Fastboot), nietestowana na telefonie | 104 |
-| przez narzędzie zewnętrzne, nietestowana na telefonie | 33 |
-| natywna, testy na symulatorze, nietestowana na sprzęcie | 13 |
+| przez narzędzie zewnętrzne, nietestowana na telefonie | 31 |
+| natywna, testy na symulatorze, nietestowana na sprzęcie | 15 |
 | wymaga sprzętu, nietestowana | 11 |
 | pominięta na życzenie użytkownika (licencje) | 1 |
 

@@ -1,5 +1,4 @@
 """Symulator urządzenia Qualcomm EDL (Sahara + Firehose) zgodny z protokołem."""
-import re
 import struct
 import xml.etree.ElementTree as ET
 

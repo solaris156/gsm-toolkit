@@ -6,8 +6,8 @@ Wygenerowano skryptem `scripts/gen_feature_map.py`. Nic nie było testowane na f
 
 - **wymaga urządzenia (ADB/Fastboot) – nietestowana na telefonie**: 104
 - **pełna**: 98
-- **przez narzędzie zewnętrzne – nietestowana na telefonie**: 33
-- **natywna, testy na symulatorze, nietestowana na sprzęcie**: 13
+- **przez narzędzie zewnętrzne – nietestowana na telefonie**: 31
+- **natywna, testy na symulatorze, nietestowana na sprzęcie**: 15
 - **wymaga sprzętu – nietestowana**: 11
 - **pominięta na życzenie użytkownika**: 1
 
@@ -61,7 +61,7 @@ Wygenerowano skryptem `scripts/gen_feature_map.py`. Nic nie było testowane na f
 | Obsługa PTP. | PTP — lista / pobieranie zdjęć | `protocols.mtp (gphoto2)` | przez narzędzie zewnętrzne – nietestowana na telefonie |
 | Obsługa Recovery. | Recovery — wykryj urządzenie | `protocols.modes` | wymaga urządzenia (ADB/Fastboot) – nietestowana na telefonie |
 | Obsługa Sideload. | Sideload pakietu ZIP | `protocols.adb.sideload` | wymaga urządzenia (ADB/Fastboot) – nietestowana na telefonie |
-| Obsługa Download Mode. | Samsung Download Mode | `protocols.heimdall, platforms.samsung` | przez narzędzie zewnętrzne – nietestowana na telefonie |
+| Obsługa Download Mode. | Samsung Download Mode | `protocols.native.odin, protocols.heimdall` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Obsługa Qualcomm EDL. | Qualcomm EDL / Firehose | `protocols.native.qualcomm_edl` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Obsługa Qualcomm Firehose. | Qualcomm EDL / Firehose | `protocols.native.qualcomm_edl` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Obsługa MediaTek BROM. | MediaTek BROM / Preloader | `protocols.native.mtk_brom` | natywna, testy na symulatorze, nietestowana na sprzęcie |
@@ -257,13 +257,13 @@ Wygenerowano skryptem `scripts/gen_feature_map.py`. Nic nie było testowane na f
 |---|---|---|---|
 | Odczyt informacji CSC. | Odczyt informacji CSC | `platforms.samsung.read_csc` | wymaga urządzenia (ADB/Fastboot) – nietestowana na telefonie |
 | Zmiana CSC w obsługiwanych urządzeniach. | Zmiana CSC (oficjalny HOME_CSC/CSC) | `platforms.samsung.change_csc (odin4)` | przez narzędzie zewnętrzne – nietestowana na telefonie |
-| Obsługa plików PIT. | Plik PIT (odczyt / z urządzenia) | `platforms.samsung.parse_pit, protocols.heimdall` | pełna |
+| Obsługa plików PIT. | Plik PIT (odczyt / z urządzenia) | `platforms.samsung.parse_pit, protocols.native.odin (dump PIT), protocols.heimdall` | pełna |
 | Analiza tablicy partycji Samsung. | Analiza tablicy partycji Samsung | `platforms.samsung.analyze_pit` | pełna |
 | Obsługa firmware Odin. | Firmware Odin (TAR.MD5) | `firmware.tar_md5, protocols.heimdall` | pełna |
 | Obsługa Exynos. | Exynos | `platforms.samsung.soc_family` | pełna |
 | Obsługa Qualcomm w urządzeniach Samsung. | Qualcomm w Samsungach | `platforms.samsung.soc_family` | pełna |
 | Obsługa MediaTek w urządzeniach Samsung. | MediaTek w Samsungach | `platforms.samsung.soc_family` | pełna |
-| Diagnostyka Download Mode. | Diagnostyka Download Mode | `platforms.samsung.diagnose_download_mode` | przez narzędzie zewnętrzne – nietestowana na telefonie |
+| Diagnostyka Download Mode. | Diagnostyka Download Mode | `protocols.native.odin, platforms.samsung` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Obsługa firmware Huawei. | Firmware Huawei | `platforms.vendors, firmware.vendor_formats (UPDATE.APP)` | pełna |
 | Obsługa firmware Motorola. | Firmware Motorola | `platforms.vendors, firmware.vendor_formats (flashfile.xml)` | pełna |
 | Obsługa firmware Xiaomi. | Firmware Xiaomi | `platforms.vendors, firmware.vendor_formats, firmware.flasher.plan_from_xiaomi` | pełna |

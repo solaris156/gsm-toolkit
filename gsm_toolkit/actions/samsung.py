@@ -1,7 +1,7 @@
 """Samsung (CSC, PIT, Odin, Exynos/QC/MTK) i pozostali producenci."""
 from __future__ import annotations
 
-from gsm_toolkit.actions.base import DEVICE, EXTERNAL, FULL, Action, Param, RunCtx, out_dir
+from gsm_toolkit.actions.base import DEVICE, EXTERNAL, FULL, NATIVE, Action, Param, RunCtx, out_dir
 
 S = "samsung"
 
@@ -22,14 +22,27 @@ def _csc_change(c: RunCtx):
     return change_csc(c.path("csc"), c.op, True)
 
 
+def odin_info(c: RunCtx, with_pit: bool = True) -> dict:
+    """Natywnie (pyusb): handshake ODIN/LOKE, sesja, typ urządzenia, PIT; tylko odczyt."""
+    from gsm_toolkit.protocols.native import odin
+    t = odin.open_odin_transport()
+    try:
+        return odin.OdinClient(t, c.log).read_info(with_pit, bool(c.p("dvif", False)), c.op.progress)
+    finally:
+        t.close()
+
+
 def _pit(c: RunCtx):
     from gsm_toolkit.platforms.samsung import parse_pit_file
     if c.p("path"):
         return parse_pit_file(c.path("path")).to_dict()
-    from gsm_toolkit.protocols.heimdall import download_pit
     out = out_dir(c, "outdir", "pit") / "device.pit"
-    download_pit(out, c.op)
-    return parse_pit_file(out).to_dict()
+    if c.p("engine", "native") == "heimdall":
+        from gsm_toolkit.protocols.heimdall import download_pit
+        download_pit(out, c.op)
+    else:
+        out.write_bytes(odin_info(c)["_pit_raw"])
+    return {"plik": str(out), **parse_pit_file(out).to_dict()}
 
 
 def _pit_analyze(c: RunCtx):
@@ -65,6 +78,10 @@ def _dl_diag(c: RunCtx):
     res = diagnose_download_mode()
     if c.p("screen"):
         res["ekran"] = parse_download_mode_screen(c.p("screen"))
+    if c.p("query"):
+        info = odin_info(c, with_pit=bool(c.p("pit", True)))
+        info.pop("_pit_raw", None)
+        res["odin"] = info
     return res
 
 
@@ -121,8 +138,10 @@ ACTIONS = [
            description="Wyłącznie przez oficjalne pliki firmware dla tego modelu (odin4). Bez modyfikacji EFS.",
            covers=["Zmiana CSC w obsługiwanych urządzeniach."], module="platforms.samsung.change_csc (odin4)"),
     Action("sam.pit", S, "Plik PIT (odczyt / z urządzenia)", _pit,
-           [Param("path", "Plik PIT (puste = pobierz przez heimdall)", "file"), Param("outdir", "Katalog", "dir")],
-           status=FULL, covers=["Obsługa plików PIT."], module="platforms.samsung.parse_pit, protocols.heimdall"),
+           [Param("path", "Plik PIT (puste = pobierz z urządzenia)", "file"), Param("outdir", "Katalog", "dir"),
+            Param("engine", "Pobieranie PIT", "choice", "native", ["native", "heimdall"])],
+           status=FULL, covers=["Obsługa plików PIT."],
+           module="platforms.samsung.parse_pit, protocols.native.odin (dump PIT), protocols.heimdall"),
     Action("sam.pit_analyze", S, "Analiza tablicy partycji Samsung", _pit_analyze,
            [Param("path", "Plik PIT", "file", required=True)], status=FULL,
            covers=["Analiza tablicy partycji Samsung."], module="platforms.samsung.analyze_pit"),
@@ -138,8 +157,12 @@ ACTIONS = [
     Action("sam.mtk", S, "MediaTek w Samsungach", _soc("MediaTek"), SOC, status=FULL,
            covers=["Obsługa MediaTek w urządzeniach Samsung."], module="platforms.samsung.soc_family"),
     Action("sam.dl_diag", S, "Diagnostyka Download Mode", _dl_diag,
-           [Param("screen", "Tekst z ekranu Download Mode (opcjonalnie)", "multiline")], status=EXTERNAL,
-           covers=["Diagnostyka Download Mode."], module="platforms.samsung.diagnose_download_mode"),
+           [Param("screen", "Tekst z ekranu Download Mode (opcjonalnie)", "multiline"),
+            Param("query", "Połącz z urządzeniem (ODIN/LOKE, tylko odczyt)", "bool", False),
+            Param("pit", "Pobierz i przeanalizuj PIT", "bool", True),
+            Param("dvif", "Zapytanie DVIF (model, wersja, region)", "bool", False)], status=NATIVE,
+           description="Natywny handshake ODIN/LOKE, sesja, typ urządzenia, PIT (pyusb). Flash przez heimdall/odin4.",
+           covers=["Diagnostyka Download Mode."], module="protocols.native.odin, platforms.samsung"),
 ] + [
     Action(f"vendor.{k}", S, f"Firmware {name}", _vendor(k), VPARAMS, status=FULL if k not in ("oppo", "realme") else EXTERNAL,
            covers=[f"Obsługa firmware {name}."], module=f"platforms.vendors, {mod}")
