@@ -1,21 +1,44 @@
-"""Qualcomm: EDL (Sahara/Firehose przez bkerler/edl), DIAG/QCN/NV (pyserial + HDLC)."""
+"""Qualcomm: EDL (natywny Sahara/Firehose przez pyusb, fallback bkerler/edl), DIAG/QCN/NV (pyserial + HDLC)."""
 from __future__ import annotations
 
 import time
 from pathlib import Path
 
-from gsm_toolkit.actions.base import DEVICE, EXTERNAL, FULL, HARDWARE, Action, Param, RunCtx, names_param, out_dir
+from gsm_toolkit.actions.base import DEVICE, FULL, HARDWARE, NATIVE, Action, Param, RunCtx, names_param, out_dir
 
 S = "qualcomm"
 QC_VID = 0x05C6
 LOADER = Param("loader", "Programmer (firehose *.elf/*.mbn)", "file", filter="Programmer (*.elf *.mbn *.bin)")
 MEMORY = Param("memory", "Pamięć", "choice", "", ["", "emmc", "ufs", "nand", "spinor"])
 PORT = Param("port", "Port DIAG (puste = auto)", placeholder="/dev/ttyUSB0")
+ENGINE = Param("engine", "Silnik EDL", "choice", "native", ["native", "edl"])
 
 
-def _edl(c: RunCtx):
+def edl_tool(c: RunCtx):
+    """Natywny klient Sahara/Firehose (pyusb); przy braku pyusb/libusb/urządzenia fallback do zewnętrznego edl."""
     from gsm_toolkit.protocols.edl import EdlTool
-    return EdlTool(c.p("loader"), c.p("memory", ""))
+    if c.p("engine", "native") == "edl":
+        return EdlTool(c.p("loader"), c.p("memory", ""))
+    from gsm_toolkit.protocols.native import qualcomm_edl
+    from gsm_toolkit.protocols.native.transport import TransportError
+    try:
+        t = qualcomm_edl.open_edl_transport()
+    except TransportError as e:
+        from gsm_toolkit.core.tools import TOOLS
+        if TOOLS["edl"].available():
+            c.log(f"Natywny EDL niedostępny ({e}); używam zewnętrznego narzędzia edl.")
+            return EdlTool(c.p("loader"), c.p("memory", ""))
+        raise RuntimeError(f"Natywny EDL: {e}") from e
+    return qualcomm_edl.NativeEdl(c.p("loader"), c.p("memory", ""), transport=t, log=c.log)
+
+
+def _with_edl(c: RunCtx, fn):
+    tool = edl_tool(c)
+    try:
+        return fn(tool)
+    finally:
+        if hasattr(tool, "close"):
+            tool.close()
 
 
 def _port(c: RunCtx) -> str:
@@ -34,7 +57,7 @@ def _chipset(c: RunCtx):
         props = c.adb.getprop()
         hw = " ".join(props.get(k, "") for k in ("ro.board.platform", "ro.hardware", "ro.soc.model", "ro.product.board"))
         return {"chipset": match_props(hw) or "nie rozpoznano", "właściwości": hw}
-    return _edl(c).info(c.op)
+    return _with_edl(c, lambda t: t.info(c.op))
 
 
 def _edl_diag(c: RunCtx):
@@ -52,11 +75,11 @@ def _sahara(c: RunCtx):
     from gsm_toolkit.protocols.edl import parse_sahara_hello
     if c.p("hello"):
         return parse_sahara_hello(c.path("hello").read_bytes())
-    return _edl(c).info(c.op)
+    return _with_edl(c, lambda t: t.info(c.op))
 
 
 def _firehose(c: RunCtx):
-    return {"storage": _edl(c).storage_info(c.op)}
+    return _with_edl(c, lambda t: {"storage": t.storage_info(c.op)})
 
 
 def _programmer(c: RunCtx):
@@ -69,14 +92,39 @@ def _read(c: RunCtx):
     names = names_param(c)
     if not names:
         raise ValueError("Podaj partycje")
-    return backup_partitions(_edl(c), names, c.op, "edl")
+    return _with_edl(c, lambda t: backup_partitions(t, names, c.op, "edl"))
 
 
 def _write(c: RunCtx):
     from gsm_toolkit.core.safety import check_partition_write
     name = c.p("partition")
     check_partition_write(name or "")
-    return _edl(c).write_partition(name, c.path("image"), c.op)
+    return _with_edl(c, lambda t: t.write_partition(name, c.path("image"), c.op))
+
+
+def _native_only(t):
+    if not hasattr(t, "peek"):
+        raise RuntimeError("Ta operacja jest dostępna tylko w natywnym silniku EDL (wymaga pyusb i libusb).")
+    return t
+
+
+def _peek(c: RunCtx):
+    addr = int(str(c.p("address", "0")), 0)
+    size = int(c.p("size", 256))
+    data = _with_edl(c, lambda t: _native_only(t).peek(addr, size, c.op))
+    res = {"adres": hex(addr), "rozmiar": len(data),
+           "hex": "\n".join(f"{addr + i:08x}  {data[i:i + 16].hex(' ')}" for i in range(0, min(len(data), 4096), 16))}
+    if c.p("out"):
+        Path(c.p("out")).write_bytes(data)
+        res["plik"] = c.p("out")
+    return res
+
+
+def _erase(c: RunCtx):
+    from gsm_toolkit.core.safety import check_partition_write
+    name = c.p("partition") or ""
+    check_partition_write(name)
+    return _with_edl(c, lambda t: _native_only(t).erase_partition(name, c.op))
 
 
 def _qcn_backup(c: RunCtx):
@@ -119,7 +167,7 @@ def _loader_compat(c: RunCtx):
     from gsm_toolkit.protocols.edl import validate_programmer
     hwid, pk = c.p("hwid", ""), c.p("pk_hash", "")
     if not hwid and c.p("query"):
-        info = _edl(c).info(c.op)
+        info = _with_edl(c, lambda t: t.identify() if hasattr(t, "identify") else t.info(c.op))
         hwid, pk = info.get("hwid", ""), info.get("pk_hash", "")
     return validate_programmer(c.path("loader"), hwid, pk)
 
@@ -138,21 +186,33 @@ ACTIONS = [
     Action("qc.edl_diag", S, "Diagnostyka połączenia EDL", _edl_diag, status=FULL,
            covers=["Diagnostyka połączenia EDL."], module="protocols.modes, protocols.usb_detect"),
     Action("qc.sahara", S, "Protokół Sahara (HELLO / info)", _sahara,
-           [Param("hello", "Zrzut pakietu HELLO (opcjonalnie)", "file"), LOADER, MEMORY], status=EXTERNAL,
-           description="Parser pakietu HELLO w Pythonie; komunikacja z urządzeniem przez bkerler/edl.",
-           covers=["Obsługa protokołu Sahara."], module="protocols.edl"),
-    Action("qc.firehose", S, "Firehose — informacje o pamięci", _firehose, [LOADER, MEMORY], status=EXTERNAL,
-           covers=["Obsługa Firehose.", "Odczyt informacji o pamięci."], module="protocols.edl (bkerler/edl)"),
+           [Param("hello", "Zrzut pakietu HELLO (opcjonalnie)", "file"), LOADER, MEMORY, ENGINE], status=NATIVE,
+           description="Natywny Sahara (pyusb): HELLO, tryb poleceń (serial, HWID, PK hash, wersja SBL), wysyłanie "
+                       "programmera; fallback do bkerler/edl.",
+           covers=["Obsługa protokołu Sahara."], module="protocols.native.sahara"),
+    Action("qc.firehose", S, "Firehose — informacje o pamięci", _firehose, [LOADER, MEMORY, ENGINE], status=NATIVE,
+           description="Natywny Firehose: configure (renegocjacja payloadu), getstorageinfo, GPT.",
+           covers=["Obsługa Firehose.", "Odczyt informacji o pamięci."], module="protocols.native.firehose"),
     Action("qc.programmer", S, "Plik programmer — analiza", _programmer,
            [Param("loader", "Programmer", "file", required=True), Param("hwid", "HWID"), Param("pk_hash", "PK hash")],
            status=FULL, covers=["Obsługa plików programmer."], module="protocols.edl.validate_programmer"),
     Action("qc.read", S, "Odczyt partycji (EDL)", _read,
-           [Param("partitions", "Partycje", required=True), LOADER, MEMORY], status=EXTERNAL,
-           covers=["Odczyt partycji."], module="protocols.edl.read_partition"),
+           [Param("partitions", "Partycje", required=True), LOADER, MEMORY, ENGINE], status=NATIVE,
+           description="Partycje z GPT odczytane przez Firehose <read>; kopia z manifestem sha256.",
+           covers=["Odczyt partycji."], module="protocols.native.firehose.read_partition"),
     Action("qc.write", S, "Zapis partycji (EDL)", _write,
-           [Param("partition", "Partycja", required=True), Param("image", "Obraz", "file", required=True), LOADER, MEMORY],
-           dangerous=True, status=EXTERNAL, description="Automatyczna kopia przed zapisem; FRP/persist zablokowane.",
-           covers=["Zapis partycji."], module="protocols.edl.write_partition"),
+           [Param("partition", "Partycja", required=True), Param("image", "Obraz", "file", required=True), LOADER, MEMORY,
+            ENGINE], dangerous=True, status=NATIVE, description="Automatyczna kopia przed zapisem; FRP/persist zablokowane.",
+           covers=["Zapis partycji."], module="protocols.native.firehose.write_partition"),
+    Action("qc.peek", S, "Podgląd pamięci (Firehose peek, tylko odczyt)", _peek,
+           [Param("address", "Adres (np. 0x100000)", required=True), Param("size", "Rozmiar (1–65536)", "int", 256),
+            Param("out", "Zapisz do pliku (opcjonalnie)", "save"), LOADER, MEMORY, ENGINE], status=NATIVE,
+           description="Tylko odczyt; komenda poke celowo nie jest zaimplementowana.",
+           covers=["Obsługa Firehose."], module="protocols.native.firehose.peek"),
+    Action("qc.erase", S, "Kasowanie partycji (Firehose erase)", _erase,
+           [Param("partition", "Partycja", required=True), LOADER, MEMORY, ENGINE], dangerous=True, status=NATIVE,
+           description="Automatyczna kopia przed kasowaniem; FRP/persist zablokowane.",
+           covers=["Obsługa Firehose."], module="protocols.native.firehose.erase_partition"),
     Action("qc.qcn_backup", S, "Kopia QCN (NV przez DIAG)", _qcn_backup,
            [PORT, Param("serial", "Numer seryjny (gdy brak urządzenia ADB)"), Param("out", "Plik", "save")],
            status=HARDWARE, description="Kopia wiąże się z numerem seryjnym urządzenia.",
@@ -170,7 +230,7 @@ ACTIONS = [
            covers=["Analiza danych modemu."], module="service.diagnostics.diagnose_modem"),
     Action("qc.loader_compat", S, "Zgodność loadera z urządzeniem", _loader_compat,
            [Param("loader", "Programmer", "file", required=True), Param("hwid", "HWID (opcjonalnie)"),
-            Param("pk_hash", "PK hash (opcjonalnie)"), Param("query", "Odczytaj HWID z urządzenia (EDL)", "bool", False)],
+            Param("pk_hash", "PK hash (opcjonalnie)"), Param("query", "Odczytaj HWID z urządzenia (EDL)", "bool", False), ENGINE],
            status=FULL, covers=["Weryfikacja zgodności loadera."], module="protocols.edl.validate_programmer"),
     Action("qc.edl_errors", S, "Diagnostyka błędów EDL", _edl_errors,
            [Param("log", "Log edl", "file"), Param("text", "lub wklej log", "multiline")], status=FULL,

@@ -6,8 +6,9 @@ Wygenerowano skryptem `scripts/gen_feature_map.py`. Nic nie było testowane na f
 
 - **wymaga urządzenia (ADB/Fastboot) – nietestowana na telefonie**: 104
 - **pełna**: 98
-- **przez narzędzie zewnętrzne – nietestowana na telefonie**: 46
+- **przez narzędzie zewnętrzne – nietestowana na telefonie**: 39
 - **wymaga sprzętu – nietestowana**: 11
+- **natywna, testy na symulatorze, nietestowana na sprzęcie**: 7
 - **pominięta na życzenie użytkownika**: 1
 
 ## Identyfikacja i diagnostyka
@@ -61,8 +62,8 @@ Wygenerowano skryptem `scripts/gen_feature_map.py`. Nic nie było testowane na f
 | Obsługa Recovery. | Recovery — wykryj urządzenie | `protocols.modes` | wymaga urządzenia (ADB/Fastboot) – nietestowana na telefonie |
 | Obsługa Sideload. | Sideload pakietu ZIP | `protocols.adb.sideload` | wymaga urządzenia (ADB/Fastboot) – nietestowana na telefonie |
 | Obsługa Download Mode. | Samsung Download Mode | `protocols.heimdall, platforms.samsung` | przez narzędzie zewnętrzne – nietestowana na telefonie |
-| Obsługa Qualcomm EDL. | Qualcomm EDL / Firehose | `protocols.edl (bkerler/edl)` | przez narzędzie zewnętrzne – nietestowana na telefonie |
-| Obsługa Qualcomm Firehose. | Qualcomm EDL / Firehose | `protocols.edl (bkerler/edl)` | przez narzędzie zewnętrzne – nietestowana na telefonie |
+| Obsługa Qualcomm EDL. | Qualcomm EDL / Firehose | `protocols.native.qualcomm_edl` | natywna, testy na symulatorze, nietestowana na sprzęcie |
+| Obsługa Qualcomm Firehose. | Qualcomm EDL / Firehose | `protocols.native.qualcomm_edl` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Obsługa MediaTek BROM. | MediaTek BROM / Preloader | `protocols.mtk (mtkclient)` | przez narzędzie zewnętrzne – nietestowana na telefonie |
 | Obsługa MediaTek Preloader. | MediaTek BROM / Preloader | `protocols.mtk (mtkclient)` | przez narzędzie zewnętrzne – nietestowana na telefonie |
 | Obsługa MediaTek Meta Mode. | MediaTek Meta Mode | `protocols.mtk.enter_meta_mode (pyserial)` | wymaga sprzętu – nietestowana |
@@ -201,12 +202,12 @@ Wygenerowano skryptem `scripts/gen_feature_map.py`. Nic nie było testowane na f
 |---|---|---|---|
 | Rozpoznawanie chipsetów Qualcomm. | Rozpoznawanie chipsetu Qualcomm | `platforms.qualcomm` | pełna |
 | Diagnostyka połączenia EDL. | Diagnostyka połączenia EDL | `protocols.modes, protocols.usb_detect` | pełna |
-| Obsługa protokołu Sahara. | Protokół Sahara (HELLO / info) | `protocols.edl` | przez narzędzie zewnętrzne – nietestowana na telefonie |
-| Obsługa Firehose. | Firehose — informacje o pamięci | `protocols.edl (bkerler/edl)` | przez narzędzie zewnętrzne – nietestowana na telefonie |
-| Odczyt informacji o pamięci. | Firehose — informacje o pamięci | `protocols.edl (bkerler/edl)` | przez narzędzie zewnętrzne – nietestowana na telefonie |
+| Obsługa protokołu Sahara. | Protokół Sahara (HELLO / info) | `protocols.native.sahara` | natywna, testy na symulatorze, nietestowana na sprzęcie |
+| Obsługa Firehose. | Firehose — informacje o pamięci; Podgląd pamięci (Firehose peek, tylko odczyt); Kasowanie partycji (Firehose erase) | `protocols.native.firehose` | natywna, testy na symulatorze, nietestowana na sprzęcie |
+| Odczyt informacji o pamięci. | Firehose — informacje o pamięci | `protocols.native.firehose` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Obsługa plików programmer. | Plik programmer — analiza | `protocols.edl.validate_programmer` | pełna |
-| Odczyt partycji. | Odczyt partycji (EDL) | `protocols.edl.read_partition` | przez narzędzie zewnętrzne – nietestowana na telefonie |
-| Zapis partycji. | Zapis partycji (EDL) | `protocols.edl.write_partition` | przez narzędzie zewnętrzne – nietestowana na telefonie |
+| Odczyt partycji. | Odczyt partycji (EDL) | `protocols.native.firehose.read_partition` | natywna, testy na symulatorze, nietestowana na sprzęcie |
+| Zapis partycji. | Zapis partycji (EDL) | `protocols.native.firehose.write_partition` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Tworzenie kopii QCN. | Kopia QCN (NV przez DIAG) | `protocols.diag.qcn_backup` | wymaga sprzętu – nietestowana |
 | Przywracanie kopii QCN. | Przywracanie QCN (to samo urządzenie) | `protocols.diag.qcn_restore` | wymaga sprzętu – nietestowana |
 | Analiza danych NV. | Analiza danych NV | `protocols.diag.analyze_nv_backup` | pełna |

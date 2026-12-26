@@ -13,6 +13,7 @@ DEVICE = "wymaga urządzenia (ADB/Fastboot) – nietestowana na telefonie"
 EXTERNAL = "przez narzędzie zewnętrzne – nietestowana na telefonie"
 HARDWARE = "wymaga sprzętu – nietestowana"
 SKIPPED = "pominięta na życzenie użytkownika"
+NATIVE = "natywna, testy na symulatorze, nietestowana na sprzęcie"
 
 
 @dataclass
@@ -88,8 +89,8 @@ def make_tool(c: RunCtx, method: str):
     if method == "fastboot":
         return c.fastboot
     if method == "edl":
-        from gsm_toolkit.protocols.edl import EdlTool
-        return EdlTool(c.p("loader"), c.p("memory", ""))
+        from gsm_toolkit.actions.qualcomm import edl_tool
+        return edl_tool(c)
     if method == "mtk":
         from gsm_toolkit.protocols.mtk import MtkClient
         return MtkClient(c.p("loader"))

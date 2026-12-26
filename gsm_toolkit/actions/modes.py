@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from gsm_toolkit.actions.base import DEVICE, EXTERNAL, FULL, HARDWARE, Action, Param, RunCtx, out_dir
+from gsm_toolkit.actions.base import DEVICE, EXTERNAL, FULL, HARDWARE, NATIVE, Action, Param, RunCtx, out_dir
 
 S = "modes"
 
@@ -81,12 +81,12 @@ def _download(c: RunCtx):
 
 
 def _edl(c: RunCtx):
-    from gsm_toolkit.protocols.edl import EdlTool
     from gsm_toolkit.protocols.usb_detect import scan
     devs = [d.to_dict() for d in scan() if d.mode in ("edl", "diag", "qc_dump")]
     res = {"usb": devs or "Brak urządzenia 05c6:9008"}
     if devs and c.p("query"):
-        res["sahara/firehose"] = EdlTool(c.p("loader"), c.p("memory", "")).info(c.op)
+        from gsm_toolkit.actions.qualcomm import _with_edl
+        res["sahara/firehose"] = _with_edl(c, lambda t: t.info(c.op))
     return res
 
 
@@ -173,11 +173,12 @@ ACTIONS = [
            covers=["Obsługa Sideload."], module="protocols.adb.sideload"),
     Action("modes.download", S, "Samsung Download Mode", _download, status=EXTERNAL,
            covers=["Obsługa Download Mode."], module="protocols.heimdall, platforms.samsung"),
-    Action("modes.edl", S, "Qualcomm EDL / Firehose", _edl, status=EXTERNAL,
-           params=[Param("query", "Odpytaj przez Sahara/Firehose (edl)", "bool", False),
+    Action("modes.edl", S, "Qualcomm EDL / Firehose", _edl, status=NATIVE,
+           params=[Param("query", "Odpytaj przez Sahara/Firehose", "bool", False),
                    Param("loader", "Programmer (opcjonalnie)", "file", filter="Programmer (*.elf *.mbn *.bin)"),
-                   Param("memory", "Pamięć", "choice", "", ["", "emmc", "ufs", "nand"])],
-           covers=["Obsługa Qualcomm EDL.", "Obsługa Qualcomm Firehose."], module="protocols.edl (bkerler/edl)"),
+                   Param("memory", "Pamięć", "choice", "", ["", "emmc", "ufs", "nand"]),
+                   Param("engine", "Silnik EDL", "choice", "native", ["native", "edl"])],
+           covers=["Obsługa Qualcomm EDL.", "Obsługa Qualcomm Firehose."], module="protocols.native.qualcomm_edl"),
     Action("modes.mtk", S, "MediaTek BROM / Preloader", _mtk, status=EXTERNAL,
            params=[Param("query", "Odczytaj target config (mtkclient)", "bool", False),
                    Param("loader", "DA loader (opcjonalnie)", "file")],

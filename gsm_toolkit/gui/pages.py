@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QFileDialog, QFrame, QHBoxLayout, QLabel, QListWi
                                QHeaderView)
 
 from gsm_toolkit import actions as reg
-from gsm_toolkit.actions.base import FULL, SKIPPED
+from gsm_toolkit.actions.base import FULL, NATIVE, SKIPPED
 from gsm_toolkit.core.i18n import tr
 from gsm_toolkit.gui.widgets import ParamForm, ResultView
 
@@ -19,6 +19,8 @@ def status_badge(status: str) -> tuple[str, str]:
         return tr("pełna"), "badgeFull"
     if status == SKIPPED:
         return tr("pominięta"), "badge"
+    if status == NATIVE:
+        return tr("natywna"), "badgeFull"
     if "sprzętu" in status:
         return tr("sprzęt"), "badgeDanger"
     if "zewnętrzne" in status:

@@ -288,6 +288,8 @@
  "[Wtyczka] Suma kontrolna tekstu": "[Plugin] Text checksum",
  "brak": "none",
  "narzędzie zewn.": "external tool",
+ "natywna": "native",
+ "natywna, testy na symulatorze, nietestowana na sprzęcie": "native, tested on simulator, not tested on hardware",
  "offline": "offline",
  "pełna": "full",
  "pominięta": "skipped",
