@@ -112,13 +112,12 @@ def _meta(c: RunCtx):
 
 
 def _unisoc(c: RunCtx):
-    from gsm_toolkit.protocols.unisoc import SpdDump
     from gsm_toolkit.protocols.usb_detect import scan
     devs = [d.to_dict() for d in scan() if d.vid == 0x1782]
     res = {"usb": devs or "Brak urządzenia Unisoc (1782:4d00)"}
     if c.p("query"):
-        res["info"] = SpdDump(Path(c.p("fdl1")) if c.p("fdl1") else None,
-                              fdl2=Path(c.p("fdl2")) if c.p("fdl2") else None).device_info(c.op)
+        from gsm_toolkit.actions.unisoc import bsl_info
+        res["bootrom"] = bsl_info(c)
     return res
 
 
@@ -187,10 +186,10 @@ ACTIONS = [
            params=[Param("port", "Port (puste = auto)", placeholder="/dev/ttyACM0"),
                    Param("mode", "Tryb", "choice", "META", ["META", "FACTORY"])],
            covers=["Obsługa MediaTek Meta Mode."], module="protocols.mtk.enter_meta_mode (pyserial)"),
-    Action("modes.unisoc", S, "Unisoc Download Mode", _unisoc, status=EXTERNAL,
-           params=[Param("query", "Odczytaj info (spd_dump)", "bool", False), Param("fdl1", "FDL1", "file"),
-                   Param("fdl2", "FDL2", "file")],
-           covers=["Obsługa Unisoc Download Mode."], module="protocols.unisoc (spd_dump)"),
+    Action("modes.unisoc", S, "Unisoc Download Mode", _unisoc, status=NATIVE,
+           params=[Param("query", "Odczytaj wersję BootROM (BSL)", "bool", False),
+                   Param("pac", "PAC (rozpoznanie chipsetu)", "file", filter="PAC (*.pac)")],
+           covers=["Obsługa Unisoc Download Mode."], module="protocols.native.unisoc_bsl"),
     Action("modes.diag", S, "Qualcomm DIAG", _diag, status=HARDWARE,
            params=[Param("port", "Port DIAG (puste = auto)", placeholder="/dev/ttyUSB0")],
            covers=["Obsługa DIAG."], module="protocols.diag (HDLC/pyserial)"),

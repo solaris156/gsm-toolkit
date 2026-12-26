@@ -39,7 +39,7 @@ python3 -m gsm_toolkit --smoke
 
 ## Struktura
 `gsm_toolkit/core` (konfiguracja, SQLite, logi, raporty, użytkownicy, profile, wtyczki, aktualizacje, i18n, bezpieczeństwo),
-`protocols` (adb, fastboot, edl, native — Sahara/Firehose, MTK BROM, mtk, unisoc, heimdall, diag, usb, mtp), `firmware` (payload, sparse, tar.md5, lz4, scatter,
+`protocols` (adb, fastboot, edl, native — Sahara/Firehose, MTK BROM, Unisoc BSL, mtk, unisoc, heimdall, diag, usb, mtp), `firmware` (payload, sparse, tar.md5, lz4, scatter,
 rawprogram, pac, kdz, ofp, formaty producentów, dostawcy firmware), `storage` (gpt, ext4, obrazy, pamięć), `platforms`,
 `android`, `service`, `drivers`, `actions` (katalog akcji GUI), `gui`, `plugins` (przykładowa wtyczka).
 
@@ -55,6 +55,9 @@ urządzeń w `tests/` (**nietestowane na sprzęcie**):
 - **MediaTek BROM/Preloader** (pyserial, 0E8D:0003 / 0E8D:2000): handshake A0 0A 50 05 z resynchronizacją,
   HW code, sub code, wersje HW/SW, wersja BROM/preloadera, target config (SBC/SLA/DAA i pozostałe bity), ME ID,
   SoC ID, rozpoznawanie chipsetu z wbudowanej bazy HW code. Operacje Download Agenta dalej przez mtkclient.
+- **Unisoc/Spreadtrum BSL** (pyusb, 1782:4D00): ramki HDLC 0x7E z escapingiem, CRC16 BootROM i suma kontrolna FDL,
+  wersja BootROM/FDL1, CONNECT, wysyłanie i uruchamianie FDL1/FDL2 wprost z pliku PAC (dry-run + potwierdzenie),
+  chipset z nazwy produktu PAC. Odczyt i flash partycji dalej przez spd_dump.
 
 ## Mapa funkcji
 Pełna tabela „punkt katalogu → akcja → moduł → status” jest w **[docs/MAPA_FUNKCJI.md](docs/MAPA_FUNKCJI.md)**
@@ -64,8 +67,8 @@ Pełna tabela „punkt katalogu → akcja → moduł → status” jest w **[doc
 |---|---|
 | pełna (czysty Python, testy syntetyczne) | 98 |
 | wymaga urządzenia (ADB/Fastboot), nietestowana na telefonie | 104 |
-| przez narzędzie zewnętrzne, nietestowana na telefonie | 35 |
-| natywna, testy na symulatorze, nietestowana na sprzęcie | 11 |
+| przez narzędzie zewnętrzne, nietestowana na telefonie | 33 |
+| natywna, testy na symulatorze, nietestowana na sprzęcie | 13 |
 | wymaga sprzętu, nietestowana | 11 |
 | pominięta na życzenie użytkownika (licencje) | 1 |
 

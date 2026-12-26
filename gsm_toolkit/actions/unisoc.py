@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from gsm_toolkit.actions.base import DEVICE, EXTERNAL, FULL, Action, Param, RunCtx, names_param, out_dir
+from gsm_toolkit.actions.base import DEVICE, EXTERNAL, FULL, NATIVE, Action, Param, RunCtx, names_param, out_dir
 
 S = "unisoc"
 PAC = Param("pac", "Plik PAC (źródło FDL1/FDL2)", "file", filter="PAC (*.pac)")
@@ -42,6 +42,41 @@ def _download(c: RunCtx):
             "brak urządzenia 1782:4d00 (wyłącz telefon, przytrzymaj Vol-, podłącz USB)",
             "spd_dump": "dostępny" if TOOLS["spd_dump"].available() else TOOLS["spd_dump"].install_hint(),
             "błędy": errors}
+
+
+VAGUE = ("nieznany", "Unisoc (model nieustalony)")
+
+
+def bsl_info(c: RunCtx) -> dict:
+    """Natywnie: wersja BootROM, chipset (wersja + nazwa produktu PAC), opcjonalnie FDL1/FDL2 do RAM."""
+    from gsm_toolkit.platforms.unisoc import chipset_from_string
+    from gsm_toolkit.protocols.native import unisoc_bsl
+    fdl = None
+    if c.p("pac"):
+        fdl = unisoc_bsl.fdl_from_pac(c.path("pac"))
+    elif c.p("fdl1"):
+        fdl = {"fdl1": c.path("fdl1").read_bytes(), "fdl1_addr": unisoc_bsl.FDL1_DEFAULT_ADDR,
+               "fdl2": c.path("fdl2").read_bytes() if c.p("fdl2") else None, "fdl2_addr": unisoc_bsl.FDL2_DEFAULT_ADDR}
+    t = unisoc_bsl.open_spd_transport()
+    try:
+        cl = unisoc_bsl.BslClient(t, c.log)
+        res = unisoc_bsl.bootrom_info(cl)
+        if fdl and fdl.get("produkt"):
+            res["produkt_pac"] = fdl["produkt"]
+            if res["chipset"] in VAGUE:
+                res["chipset"] = chipset_from_string(fdl["produkt"])
+        if res["chipset"] in VAGUE:
+            res["uwagi"] = "BootROM nie podaje modelu układu; wskaż PAC, by rozpoznać chipset z nazwy produktu."
+        if c.p("load_fdl"):
+            if not fdl:
+                raise ValueError("Do wysłania FDL wskaż PAC albo pliki FDL1/FDL2")
+            if not c.op.guard(f"Wysłanie FDL1 ({len(fdl['fdl1'])} B) i FDL2 do pamięci RAM urządzenia"):
+                res["fdl"] = "dry-run"
+                return res
+            res["fdl"] = cl.load_fdl(fdl["fdl1"], fdl.get("fdl2"), fdl["fdl1_addr"], fdl["fdl2_addr"], c.op.progress)
+        return res
+    finally:
+        t.close()
 
 
 def _info(c: RunCtx):
@@ -102,8 +137,13 @@ ACTIONS = [
            covers=["Rozpoznawanie chipsetów Unisoc."], module="platforms.unisoc"),
     Action("spd.download", S, "Tryb Download — wykrywanie", _download, status=FULL,
            covers=["Obsługa trybu Download."], module="protocols.modes, protocols.unisoc"),
-    Action("spd.info", S, "Informacje o urządzeniu i pamięci (spd_dump)", _info, [PAC] + FDL, status=EXTERNAL,
-           covers=["Odczyt informacji o urządzeniu.", "Odczyt informacji o pamięci."], module="protocols.unisoc.device_info"),
+    Action("spd.bsl", S, "BootROM / FDL — informacje o urządzeniu (natywnie)", bsl_info,
+           [PAC] + FDL + [Param("load_fdl", "Wyślij FDL1/FDL2 do RAM", "bool", False)], status=NATIVE,
+           description="Protokół BSL (ramki 0x7E, CRC16/suma FDL): wersja BootROM, chipset, FDL1/FDL2 z PAC. "
+                       "Odczyt partycji dalej przez spd_dump.",
+           covers=["Odczyt informacji o urządzeniu."], module="protocols.native.unisoc_bsl"),
+    Action("spd.info", S, "Informacje o pamięci i partycjach (spd_dump)", _info, [PAC] + FDL, status=EXTERNAL,
+           covers=["Odczyt informacji o pamięci."], module="protocols.unisoc.device_info"),
     Action("spd.pac", S, "Plik PAC — analiza / ekstrakcja", _pac,
            [Param("pac", "Plik PAC", "file", filter="PAC (*.pac)", required=True),
             Param("extract", "Rozpakuj", "bool", False), Param("outdir", "Katalog", "dir")],

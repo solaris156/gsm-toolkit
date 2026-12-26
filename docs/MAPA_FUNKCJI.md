@@ -6,8 +6,8 @@ Wygenerowano skryptem `scripts/gen_feature_map.py`. Nic nie było testowane na f
 
 - **wymaga urządzenia (ADB/Fastboot) – nietestowana na telefonie**: 104
 - **pełna**: 98
-- **przez narzędzie zewnętrzne – nietestowana na telefonie**: 35
-- **natywna, testy na symulatorze, nietestowana na sprzęcie**: 11
+- **przez narzędzie zewnętrzne – nietestowana na telefonie**: 33
+- **natywna, testy na symulatorze, nietestowana na sprzęcie**: 13
 - **wymaga sprzętu – nietestowana**: 11
 - **pominięta na życzenie użytkownika**: 1
 
@@ -67,7 +67,7 @@ Wygenerowano skryptem `scripts/gen_feature_map.py`. Nic nie było testowane na f
 | Obsługa MediaTek BROM. | MediaTek BROM / Preloader | `protocols.native.mtk_brom` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Obsługa MediaTek Preloader. | MediaTek BROM / Preloader | `protocols.native.mtk_brom` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Obsługa MediaTek Meta Mode. | MediaTek Meta Mode | `protocols.mtk.enter_meta_mode (pyserial)` | wymaga sprzętu – nietestowana |
-| Obsługa Unisoc Download Mode. | Unisoc Download Mode | `protocols.unisoc (spd_dump)` | przez narzędzie zewnętrzne – nietestowana na telefonie |
+| Obsługa Unisoc Download Mode. | Unisoc Download Mode | `protocols.native.unisoc_bsl` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Obsługa DIAG. | Qualcomm DIAG | `protocols.diag (HDLC/pyserial)` | wymaga sprzętu – nietestowana |
 | Obsługa trybów serwisowych producentów. | Tryby serwisowe producentów | `protocols.modes.KEY_COMBOS` | pełna |
 | Automatyczne przełączanie obsługiwanych trybów. | Automatyczne przełączanie trybu | `protocols.modes.switch_mode` | wymaga urządzenia (ADB/Fastboot) – nietestowana na telefonie |
@@ -242,8 +242,8 @@ Wygenerowano skryptem `scripts/gen_feature_map.py`. Nic nie było testowane na f
 |---|---|---|---|
 | Rozpoznawanie chipsetów Unisoc. | Rozpoznawanie chipsetu Unisoc | `platforms.unisoc` | pełna |
 | Obsługa trybu Download. | Tryb Download — wykrywanie | `protocols.modes, protocols.unisoc` | pełna |
-| Odczyt informacji o urządzeniu. | Informacje o urządzeniu i pamięci (spd_dump) | `protocols.unisoc.device_info` | przez narzędzie zewnętrzne – nietestowana na telefonie |
-| Odczyt informacji o pamięci. | Informacje o urządzeniu i pamięci (spd_dump) | `protocols.unisoc.device_info` | przez narzędzie zewnętrzne – nietestowana na telefonie |
+| Odczyt informacji o urządzeniu. | BootROM / FDL — informacje o urządzeniu (natywnie) | `protocols.native.unisoc_bsl` | natywna, testy na symulatorze, nietestowana na sprzęcie |
+| Odczyt informacji o pamięci. | Informacje o pamięci i partycjach (spd_dump) | `protocols.unisoc.device_info` | przez narzędzie zewnętrzne – nietestowana na telefonie |
 | Obsługa plików PAC. | Plik PAC — analiza / ekstrakcja | `firmware.pac` | pełna |
 | Flashowanie firmware. | Flashowanie firmware (PAC) | `firmware.flasher → protocols.unisoc` | przez narzędzie zewnętrzne – nietestowana na telefonie |
 | Odczyt partycji. | Odczyt partycji | `protocols.unisoc.read_partition` | przez narzędzie zewnętrzne – nietestowana na telefonie |
