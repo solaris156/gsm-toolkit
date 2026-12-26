@@ -39,7 +39,7 @@ python3 -m gsm_toolkit --smoke
 
 ## Struktura
 `gsm_toolkit/core` (konfiguracja, SQLite, logi, raporty, użytkownicy, profile, wtyczki, aktualizacje, i18n, bezpieczeństwo),
-`protocols` (adb, fastboot, edl, native — Sahara/Firehose, mtk, unisoc, heimdall, diag, usb, mtp), `firmware` (payload, sparse, tar.md5, lz4, scatter,
+`protocols` (adb, fastboot, edl, native — Sahara/Firehose, MTK BROM, mtk, unisoc, heimdall, diag, usb, mtp), `firmware` (payload, sparse, tar.md5, lz4, scatter,
 rawprogram, pac, kdz, ofp, formaty producentów, dostawcy firmware), `storage` (gpt, ext4, obrazy, pamięć), `platforms`,
 `android`, `service`, `drivers`, `actions` (katalog akcji GUI), `gui`, `plugins` (przykładowa wtyczka).
 
@@ -52,6 +52,9 @@ urządzeń w `tests/` (**nietestowane na sprzęcie**):
   zapis i kasowanie partycji (dry-run, potwierdzenie, automatyczna kopia, blokada FRP/persist), peek tylko do odczytu,
   zgodność loadera z HWID/PK hash. Parametr „Silnik EDL”: `native` (domyślnie, z fallbackiem do `edl`, gdy brak
   pyusb/libusb/urządzenia) albo `edl` (bkerler/edl).
+- **MediaTek BROM/Preloader** (pyserial, 0E8D:0003 / 0E8D:2000): handshake A0 0A 50 05 z resynchronizacją,
+  HW code, sub code, wersje HW/SW, wersja BROM/preloadera, target config (SBC/SLA/DAA i pozostałe bity), ME ID,
+  SoC ID, rozpoznawanie chipsetu z wbudowanej bazy HW code. Operacje Download Agenta dalej przez mtkclient.
 
 ## Mapa funkcji
 Pełna tabela „punkt katalogu → akcja → moduł → status” jest w **[docs/MAPA_FUNKCJI.md](docs/MAPA_FUNKCJI.md)**
@@ -61,8 +64,8 @@ Pełna tabela „punkt katalogu → akcja → moduł → status” jest w **[doc
 |---|---|
 | pełna (czysty Python, testy syntetyczne) | 98 |
 | wymaga urządzenia (ADB/Fastboot), nietestowana na telefonie | 104 |
-| przez narzędzie zewnętrzne, nietestowana na telefonie | 39 |
-| natywna, testy na symulatorze, nietestowana na sprzęcie | 7 |
+| przez narzędzie zewnętrzne, nietestowana na telefonie | 35 |
+| natywna, testy na symulatorze, nietestowana na sprzęcie | 11 |
 | wymaga sprzętu, nietestowana | 11 |
 | pominięta na życzenie użytkownika (licencje) | 1 |
 

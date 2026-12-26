@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from gsm_toolkit.actions.base import DEVICE, EXTERNAL, FULL, HARDWARE, Action, Param, RunCtx, names_param, out_dir
+from gsm_toolkit.actions.base import DEVICE, EXTERNAL, FULL, HARDWARE, NATIVE, Action, Param, RunCtx, names_param, out_dir
 
 S = "mediatek"
 DA = Param("loader", "DA loader (opcjonalnie)", "file")
@@ -12,6 +12,20 @@ DA = Param("loader", "DA loader (opcjonalnie)", "file")
 def _mtk(c: RunCtx):
     from gsm_toolkit.protocols.mtk import MtkClient
     return MtkClient(c.p("loader"))
+
+
+PORT = Param("port", "Port BROM/Preloader (puste = auto)", placeholder="/dev/ttyACM0")
+ENGINE = Param("engine", "Silnik", "choice", "native", ["native", "mtkclient"])
+
+
+def brom_info(c: RunCtx) -> dict:
+    """Natywny odczyt BROM/Preloader (pyserial); identyfikacja bez Download Agenta."""
+    from gsm_toolkit.protocols.native import mtk_brom
+    t = mtk_brom.open_mtk_transport(c.p("port") or None)
+    try:
+        return mtk_brom.MtkBrom(t, c.log).info()
+    finally:
+        t.close()
 
 
 def _chipset(c: RunCtx):
@@ -23,7 +37,8 @@ def _chipset(c: RunCtx):
         props = c.adb.getprop()
         hw = " ".join(props.get(k, "") for k in ("ro.board.platform", "ro.hardware", "ro.soc.model", "ro.mediatek.platform"))
         return {"chipset": match_props(hw) or "nie rozpoznano", "właściwości": hw}
-    return _mtk(c).target_config(c.op)
+    info = brom_info(c)
+    return {"hw_code": info["hw_code"], "chipset": info["chipset"], "tryb": info["tryb"]}
 
 
 def _brom(c: RunCtx):
@@ -31,7 +46,10 @@ def _brom(c: RunCtx):
     devs, _ = detect_all()
     res = {"urządzenia": [d.to_dict() for d in devs if d.mode in ("mtk_brom", "mtk_preloader", "brom", "preloader")]}
     if c.p("query"):
-        res["target_config"] = _mtk(c).target_config(c.op)
+        if c.p("engine", "native") == "mtkclient":
+            res["target_config"] = _mtk(c).target_config(c.op)
+        else:
+            res["brom"] = brom_info(c)
     return res
 
 
@@ -140,11 +158,14 @@ SERIAL = Param("serial", "Numer seryjny urządzenia (gdy brak ADB)")
 
 ACTIONS = [
     Action("mtk.chipset", S, "Rozpoznawanie chipsetu MediaTek", _chipset,
-           [Param("hwcode", "HW code (np. 0x766)"), DA], status=FULL,
+           [Param("hwcode", "HW code (np. 0x766)"), PORT], status=FULL,
+           description="Baza HW code; bez parametru: z ADB albo natywnie z BROM/Preloader.",
            covers=["Rozpoznawanie chipsetów MediaTek."], module="platforms.mediatek"),
     Action("mtk.brom", S, "BROM / Preloader — wykrywanie i target config", _brom,
-           [Param("query", "Odczytaj target config (mtkclient)", "bool", False), DA], status=EXTERNAL,
-           covers=["Obsługa BROM.", "Obsługa Preloader."], module="protocols.mtk (mtkclient)"),
+           [Param("query", "Odczytaj z urządzenia (HW code, target config, ME ID, SoC ID)", "bool", False), PORT,
+            ENGINE, DA], status=NATIVE,
+           description="Natywny handshake i komendy BROM/Preloader (pyserial); operacje DA przez mtkclient.",
+           covers=["Obsługa BROM.", "Obsługa Preloader."], module="protocols.native.mtk_brom"),
     Action("mtk.meta", S, "Meta Mode / Factory Mode", _meta,
            [Param("port", "Port (puste = auto)"), Param("mode", "Tryb", "choice", "META", ["META", "FACTORY"])],
            dangerous=True, status=HARDWARE, covers=["Obsługa Meta Mode."], module="protocols.mtk.enter_meta_mode"),

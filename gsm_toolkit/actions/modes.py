@@ -91,12 +91,12 @@ def _edl(c: RunCtx):
 
 
 def _mtk(c: RunCtx):
-    from gsm_toolkit.protocols.mtk import MtkClient
     from gsm_toolkit.protocols.usb_detect import scan
     devs = [d.to_dict() for d in scan() if d.vid == 0x0E8D]
     res = {"usb": devs or "Brak urządzenia MediaTek (0e8d)"}
     if c.p("query"):
-        res["target_config"] = MtkClient(c.p("loader")).target_config(c.op)
+        from gsm_toolkit.actions.mediatek import brom_info
+        res["brom"] = brom_info(c)
     return res
 
 
@@ -179,10 +179,10 @@ ACTIONS = [
                    Param("memory", "Pamięć", "choice", "", ["", "emmc", "ufs", "nand"]),
                    Param("engine", "Silnik EDL", "choice", "native", ["native", "edl"])],
            covers=["Obsługa Qualcomm EDL.", "Obsługa Qualcomm Firehose."], module="protocols.native.qualcomm_edl"),
-    Action("modes.mtk", S, "MediaTek BROM / Preloader", _mtk, status=EXTERNAL,
-           params=[Param("query", "Odczytaj target config (mtkclient)", "bool", False),
-                   Param("loader", "DA loader (opcjonalnie)", "file")],
-           covers=["Obsługa MediaTek BROM.", "Obsługa MediaTek Preloader."], module="protocols.mtk (mtkclient)"),
+    Action("modes.mtk", S, "MediaTek BROM / Preloader", _mtk, status=NATIVE,
+           params=[Param("query", "Odczytaj HW code / target config / ME ID / SoC ID", "bool", False),
+                   Param("port", "Port (puste = auto)", placeholder="/dev/ttyACM0")],
+           covers=["Obsługa MediaTek BROM.", "Obsługa MediaTek Preloader."], module="protocols.native.mtk_brom"),
     Action("modes.meta", S, "MediaTek Meta Mode", _meta, status=HARDWARE,
            params=[Param("port", "Port (puste = auto)", placeholder="/dev/ttyACM0"),
                    Param("mode", "Tryb", "choice", "META", ["META", "FACTORY"])],

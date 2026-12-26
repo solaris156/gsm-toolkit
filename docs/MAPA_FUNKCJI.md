@@ -6,9 +6,9 @@ Wygenerowano skryptem `scripts/gen_feature_map.py`. Nic nie było testowane na f
 
 - **wymaga urządzenia (ADB/Fastboot) – nietestowana na telefonie**: 104
 - **pełna**: 98
-- **przez narzędzie zewnętrzne – nietestowana na telefonie**: 39
+- **przez narzędzie zewnętrzne – nietestowana na telefonie**: 35
+- **natywna, testy na symulatorze, nietestowana na sprzęcie**: 11
 - **wymaga sprzętu – nietestowana**: 11
-- **natywna, testy na symulatorze, nietestowana na sprzęcie**: 7
 - **pominięta na życzenie użytkownika**: 1
 
 ## Identyfikacja i diagnostyka
@@ -64,8 +64,8 @@ Wygenerowano skryptem `scripts/gen_feature_map.py`. Nic nie było testowane na f
 | Obsługa Download Mode. | Samsung Download Mode | `protocols.heimdall, platforms.samsung` | przez narzędzie zewnętrzne – nietestowana na telefonie |
 | Obsługa Qualcomm EDL. | Qualcomm EDL / Firehose | `protocols.native.qualcomm_edl` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Obsługa Qualcomm Firehose. | Qualcomm EDL / Firehose | `protocols.native.qualcomm_edl` | natywna, testy na symulatorze, nietestowana na sprzęcie |
-| Obsługa MediaTek BROM. | MediaTek BROM / Preloader | `protocols.mtk (mtkclient)` | przez narzędzie zewnętrzne – nietestowana na telefonie |
-| Obsługa MediaTek Preloader. | MediaTek BROM / Preloader | `protocols.mtk (mtkclient)` | przez narzędzie zewnętrzne – nietestowana na telefonie |
+| Obsługa MediaTek BROM. | MediaTek BROM / Preloader | `protocols.native.mtk_brom` | natywna, testy na symulatorze, nietestowana na sprzęcie |
+| Obsługa MediaTek Preloader. | MediaTek BROM / Preloader | `protocols.native.mtk_brom` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Obsługa MediaTek Meta Mode. | MediaTek Meta Mode | `protocols.mtk.enter_meta_mode (pyserial)` | wymaga sprzętu – nietestowana |
 | Obsługa Unisoc Download Mode. | Unisoc Download Mode | `protocols.unisoc (spd_dump)` | przez narzędzie zewnętrzne – nietestowana na telefonie |
 | Obsługa DIAG. | Qualcomm DIAG | `protocols.diag (HDLC/pyserial)` | wymaga sprzętu – nietestowana |
@@ -221,8 +221,8 @@ Wygenerowano skryptem `scripts/gen_feature_map.py`. Nic nie było testowane na f
 | Punkt katalogu | Akcja (GUI) | Moduł | Status |
 |---|---|---|---|
 | Rozpoznawanie chipsetów MediaTek. | Rozpoznawanie chipsetu MediaTek | `platforms.mediatek` | pełna |
-| Obsługa BROM. | BROM / Preloader — wykrywanie i target config | `protocols.mtk (mtkclient)` | przez narzędzie zewnętrzne – nietestowana na telefonie |
-| Obsługa Preloader. | BROM / Preloader — wykrywanie i target config | `protocols.mtk (mtkclient)` | przez narzędzie zewnętrzne – nietestowana na telefonie |
+| Obsługa BROM. | BROM / Preloader — wykrywanie i target config | `protocols.native.mtk_brom` | natywna, testy na symulatorze, nietestowana na sprzęcie |
+| Obsługa Preloader. | BROM / Preloader — wykrywanie i target config | `protocols.native.mtk_brom` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Obsługa Meta Mode. | Meta Mode / Factory Mode | `protocols.mtk.enter_meta_mode` | wymaga sprzętu – nietestowana |
 | Analiza plików Scatter. | Analiza pliku Scatter | `firmware.scatter` | pełna |
 | Odczyt informacji o pamięci. | Informacje o pamięci (mtkclient) | `protocols.mtk.target_config` | przez narzędzie zewnętrzne – nietestowana na telefonie |
