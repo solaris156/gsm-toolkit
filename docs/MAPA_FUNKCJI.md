@@ -7,8 +7,8 @@ Wygenerowano skryptem `scripts/gen_feature_map.py`. Nic nie było testowane na f
 - **wymaga urządzenia (ADB/Fastboot) – nietestowana na telefonie**: 104
 - **pełna**: 98
 - **przez narzędzie zewnętrzne – nietestowana na telefonie**: 31
-- **natywna, testy na symulatorze, nietestowana na sprzęcie**: 15
-- **wymaga sprzętu – nietestowana**: 11
+- **natywna, testy na symulatorze, nietestowana na sprzęcie**: 18
+- **wymaga sprzętu – nietestowana**: 8
 - **pominięta na życzenie użytkownika**: 1
 
 ## Identyfikacja i diagnostyka
@@ -68,7 +68,7 @@ Wygenerowano skryptem `scripts/gen_feature_map.py`. Nic nie było testowane na f
 | Obsługa MediaTek Preloader. | MediaTek BROM / Preloader | `protocols.native.mtk_brom` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Obsługa MediaTek Meta Mode. | MediaTek Meta Mode | `protocols.mtk.enter_meta_mode (pyserial)` | wymaga sprzętu – nietestowana |
 | Obsługa Unisoc Download Mode. | Unisoc Download Mode | `protocols.native.unisoc_bsl` | natywna, testy na symulatorze, nietestowana na sprzęcie |
-| Obsługa DIAG. | Qualcomm DIAG | `protocols.diag (HDLC/pyserial)` | wymaga sprzętu – nietestowana |
+| Obsługa DIAG. | Qualcomm DIAG | `protocols.diag (HDLC/pyserial)` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Obsługa trybów serwisowych producentów. | Tryby serwisowe producentów | `protocols.modes.KEY_COMBOS` | pełna |
 | Automatyczne przełączanie obsługiwanych trybów. | Automatyczne przełączanie trybu | `protocols.modes.switch_mode` | wymaga urządzenia (ADB/Fastboot) – nietestowana na telefonie |
 | Restart urządzenia do System Mode. | Restart → System | `protocols.modes` | wymaga urządzenia (ADB/Fastboot) – nietestowana na telefonie |
@@ -208,10 +208,10 @@ Wygenerowano skryptem `scripts/gen_feature_map.py`. Nic nie było testowane na f
 | Obsługa plików programmer. | Plik programmer — analiza | `protocols.edl.validate_programmer` | pełna |
 | Odczyt partycji. | Odczyt partycji (EDL) | `protocols.native.firehose.read_partition` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Zapis partycji. | Zapis partycji (EDL) | `protocols.native.firehose.write_partition` | natywna, testy na symulatorze, nietestowana na sprzęcie |
-| Tworzenie kopii QCN. | Kopia QCN (NV przez DIAG) | `protocols.diag.qcn_backup` | wymaga sprzętu – nietestowana |
+| Tworzenie kopii QCN. | Kopia QCN (NV przez DIAG) | `protocols.diag.qcn_backup` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Przywracanie kopii QCN. | Przywracanie QCN (to samo urządzenie) | `protocols.diag.qcn_restore` | wymaga sprzętu – nietestowana |
-| Analiza danych NV. | Analiza danych NV | `protocols.diag.analyze_nv_backup` | pełna |
-| Odczyt informacji DIAG. | Odczyt informacji DIAG | `protocols.diag.DiagPort` | wymaga sprzętu – nietestowana |
+| Analiza danych NV. | Analiza / porównanie / eksport danych NV | `protocols.diag.analyze_nv_backup` | pełna |
+| Odczyt informacji DIAG. | Odczyt informacji DIAG | `protocols.diag.DiagPort` | natywna, testy na symulatorze, nietestowana na sprzęcie |
 | Analiza danych modemu. | Analiza danych modemu | `service.diagnostics.diagnose_modem` | wymaga urządzenia (ADB/Fastboot) – nietestowana na telefonie |
 | Weryfikacja zgodności loadera. | Zgodność loadera z urządzeniem | `protocols.edl.validate_programmer` | pełna |
 | Diagnostyka błędów EDL. | Diagnostyka błędów EDL | `protocols.edl.diagnose_edl_errors` | pełna |

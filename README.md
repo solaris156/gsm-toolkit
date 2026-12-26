@@ -61,6 +61,9 @@ urządzeń w `tests/` (**nietestowane na sprzęcie**):
 - **Samsung Odin/LOKE** (pyusb, 04E8:685D), tylko odczyt: opcjonalne DVIF (model, wersja, region), handshake
   ODIN → LOKE, sesja (wersja protokołu), typ urządzenia, pobranie PIT w częściach po 500 B z analizą, zamknięcie
   sesji. Flashowanie dalej przez heimdall/odin4 (natywny flash celowo nie został dodany).
+- **Qualcomm DIAG/QCDM** (pyserial, ttyUSB): HDLC + CRC-16/X.25, pomijanie ramek asynchronicznych, wersja, build ID,
+  ESN, status (tryb RF, SID/NID), odczyt elementów NV wyłącznie do odczytu (IMEI/MEID zawsze pomijane), kopia NV,
+  porównanie dwóch kopii i eksport do CSV.
 
 ## Mapa funkcji
 Pełna tabela „punkt katalogu → akcja → moduł → status” jest w **[docs/MAPA_FUNKCJI.md](docs/MAPA_FUNKCJI.md)**
@@ -71,8 +74,8 @@ Pełna tabela „punkt katalogu → akcja → moduł → status” jest w **[doc
 | pełna (czysty Python, testy syntetyczne) | 98 |
 | wymaga urządzenia (ADB/Fastboot), nietestowana na telefonie | 104 |
 | przez narzędzie zewnętrzne, nietestowana na telefonie | 31 |
-| natywna, testy na symulatorze, nietestowana na sprzęcie | 15 |
-| wymaga sprzętu, nietestowana | 11 |
+| natywna, testy na symulatorze, nietestowana na sprzęcie | 18 |
+| wymaga sprzętu, nietestowana | 8 |
 | pominięta na życzenie użytkownika (licencje) | 1 |
 
 ## Licencja

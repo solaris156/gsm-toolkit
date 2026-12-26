@@ -134,7 +134,7 @@ def _diag(c: RunCtx):
         raise RuntimeError("Brak portu DIAG Qualcomm (ttyUSB). Włącz DIAG (np. setprop sys.usb.config diag,adb na rootowanym).")
     d = DiagPort(port)
     try:
-        return {"port": port, "wersja": d.version(), "build": d.build_id()}
+        return {"port": port, **d.info()}
     finally:
         d.close()
 
@@ -197,7 +197,7 @@ ACTIONS = [
            params=[Param("query", "Odczytaj wersję BootROM (BSL)", "bool", False),
                    Param("pac", "PAC (rozpoznanie chipsetu)", "file", filter="PAC (*.pac)")],
            covers=["Obsługa Unisoc Download Mode."], module="protocols.native.unisoc_bsl"),
-    Action("modes.diag", S, "Qualcomm DIAG", _diag, status=HARDWARE,
+    Action("modes.diag", S, "Qualcomm DIAG", _diag, status=NATIVE,
            params=[Param("port", "Port DIAG (puste = auto)", placeholder="/dev/ttyUSB0")],
            covers=["Obsługa DIAG."], module="protocols.diag (HDLC/pyserial)"),
     Action("modes.vendor", S, "Tryby serwisowe producentów", _vendor_modes, status=FULL,

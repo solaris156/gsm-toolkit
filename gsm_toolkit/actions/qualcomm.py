@@ -141,15 +141,21 @@ def _qcn_restore(c: RunCtx):
 
 
 def _nv(c: RunCtx):
-    from gsm_toolkit.protocols.diag import analyze_nv_backup
-    return analyze_nv_backup(c.path("backup"))
+    from gsm_toolkit.protocols.diag import analyze_nv_backup, compare_nv_backups, export_nv_csv
+    res = analyze_nv_backup(c.path("backup"))
+    if c.p("compare"):
+        res["porównanie"] = compare_nv_backups(c.path("backup"), c.path("compare"))
+    if c.p("csv"):
+        res["csv"] = str(export_nv_csv(c.path("backup"), Path(c.p("csv"))))
+    return res
 
 
 def _diag_info(c: RunCtx):
     from gsm_toolkit.protocols.diag import DiagPort
-    dp = DiagPort(_port(c))
+    port = _port(c)
+    dp = DiagPort(port)
     try:
-        return {"wersja": dp.version(), "build_id": dp.build_id()}
+        return {"port": port, **dp.info()}
     finally:
         dp.close()
 
@@ -215,16 +221,20 @@ ACTIONS = [
            covers=["Obsługa Firehose."], module="protocols.native.firehose.erase_partition"),
     Action("qc.qcn_backup", S, "Kopia QCN (NV przez DIAG)", _qcn_backup,
            [PORT, Param("serial", "Numer seryjny (gdy brak urządzenia ADB)"), Param("out", "Plik", "save")],
-           status=HARDWARE, description="Kopia wiąże się z numerem seryjnym urządzenia.",
+           status=NATIVE, description="Odczyt NV przez DIAG (tylko odczyt, elementy IMEI/MEID pomijane); "
+                                      "kopia wiąże się z numerem seryjnym urządzenia.",
            covers=["Tworzenie kopii QCN."], module="protocols.diag.qcn_backup"),
     Action("qc.qcn_restore", S, "Przywracanie QCN (to samo urządzenie)", _qcn_restore,
            [Param("backup", "Kopia QCN (JSON)", "file", required=True), PORT, Param("serial", "Numer seryjny")],
            dangerous=True, status=HARDWARE,
            description="Tylko na urządzenie źródłowe; elementy IMEI/MEID/ESN są zawsze pomijane.",
            covers=["Przywracanie kopii QCN."], module="protocols.diag.qcn_restore"),
-    Action("qc.nv", S, "Analiza danych NV", _nv, [Param("backup", "Kopia QCN/NV (JSON)", "file", required=True)],
+    Action("qc.nv", S, "Analiza / porównanie / eksport danych NV", _nv,
+           [Param("backup", "Kopia QCN/NV (JSON)", "file", required=True),
+            Param("compare", "Porównaj z kopią (opcjonalnie)", "file"), Param("csv", "Eksport CSV (opcjonalnie)", "save")],
            status=FULL, covers=["Analiza danych NV."], module="protocols.diag.analyze_nv_backup"),
-    Action("qc.diag", S, "Odczyt informacji DIAG", _diag_info, [PORT], status=HARDWARE,
+    Action("qc.diag", S, "Odczyt informacji DIAG", _diag_info, [PORT], status=NATIVE,
+           description="Wersja, build ID, ESN, status (tryb RF, SID/NID) przez HDLC/CRC-16 na ttyUSB.",
            covers=["Odczyt informacji DIAG."], module="protocols.diag.DiagPort"),
     Action("qc.modem", S, "Analiza danych modemu", _modem, status=DEVICE,
            covers=["Analiza danych modemu."], module="service.diagnostics.diagnose_modem"),
