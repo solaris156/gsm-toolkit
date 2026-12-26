@@ -1,0 +1,7 @@
+{
+  "_opis": "Przykładowe rekordy lokalnej bazy firmware (bez linków do plików — tylko struktura). Uzupełnij własnymi danymi.",
+  "items": [
+    {"model": "SM-A525F", "region": "XEO", "version": "PRZYKLAD-A525FXXU0AAA1", "android": "14", "url": "", "sha256": "", "source": "przykład"},
+    {"model": "M2006C3LG", "region": "EEA", "version": "PRZYKLAD-V12.0.0.0", "android": "11", "url": "", "sha256": "", "source": "przykład"}
+  ]
+}

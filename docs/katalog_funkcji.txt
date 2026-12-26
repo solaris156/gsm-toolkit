@@ -1,0 +1,306 @@
+Utwórz aplikację
+
+Kompletny katalog funkcji GSM
+
+Identyfikacja i diagnostyka
+
+* Automatyczne wykrywanie podłączonego telefonu.
+* Odczyt producenta urządzenia.
+* Odczyt modelu urządzenia.
+* Odczyt numeru seryjnego.
+* Odczyt numeru IMEI.
+* Odczyt wersji Androida.
+* Odczyt wersji firmware.
+* Odczyt wersji bootloadera.
+* Odczyt informacji o procesorze.
+* Odczyt architektury procesora.
+* Odczyt informacji o pamięci RAM.
+* Odczyt informacji o pamięci wewnętrznej.
+* Odczyt informacji o baterii.
+* Odczyt temperatury baterii.
+* Odczyt stanu ładowania.
+* Odczyt informacji o ekranie.
+* Odczyt rozdzielczości ekranu.
+* Odczyt informacji o sieci komórkowej.
+* Odczyt informacji o karcie SIM.
+* Odczyt informacji o operatorze.
+* Odczyt informacji o wersji modemu.
+* Odczyt informacji o zabezpieczeniach Androida.
+* Odczyt poziomu poprawek bezpieczeństwa.
+* Odczyt informacji o bootloaderze.
+* Odczyt informacji o Root.
+* Odczyt informacji o partycjach.
+* Odczyt informacji o systemie plików.
+* Odczyt logów systemowych.
+* Diagnostyka połączenia USB.
+* Diagnostyka sterowników.
+* Diagnostyka komunikacji ADB.
+* Diagnostyka Fastboot.
+* Rozpoznawanie trybu pracy urządzenia.
+* Wykrywanie błędów komunikacji.
+
+Obsługa trybów i protokołów
+
+* Obsługa ADB.
+* Obsługa Fastboot.
+* Obsługa Fastbootd.
+* Obsługa MTP.
+* Obsługa PTP.
+* Obsługa Recovery.
+* Obsługa Sideload.
+* Obsługa Download Mode.
+* Obsługa Qualcomm EDL.
+* Obsługa Qualcomm Firehose.
+* Obsługa MediaTek BROM.
+* Obsługa MediaTek Preloader.
+* Obsługa MediaTek Meta Mode.
+* Obsługa Unisoc Download Mode.
+* Obsługa DIAG.
+* Obsługa trybów serwisowych producentów.
+* Automatyczne przełączanie obsługiwanych trybów.
+* Restart urządzenia do System Mode.
+* Restart urządzenia do Recovery.
+* Restart urządzenia do Bootloader.
+* Restart urządzenia do Fastboot.
+* Restart urządzenia do Download Mode.
+* Restart urządzenia do EDL w zgodnych przypadkach.
+* Restart urządzenia do Sideload.
+* Wyjście z trybów serwisowych.
+
+ADB i zarządzanie Androidem
+
+* Instalowanie aplikacji APK.
+* Instalowanie wielu plików APK.
+* Instalowanie aplikacji XAPK.
+* Odinstalowywanie aplikacji.
+* Włączanie aplikacji.
+* Wyłączanie aplikacji.
+* Odczyt listy aplikacji.
+* Filtrowanie aplikacji.
+* Wyszukiwanie aplikacji.
+* Odczyt informacji o pakietach.
+* Czyszczenie danych aplikacji.
+* Czyszczenie pamięci podręcznej.
+* Zarządzanie uprawnieniami aplikacji.
+* Zarządzanie aplikacjami systemowymi.
+* Zarządzanie aplikacjami użytkownika.
+* Instalowanie aplikacji przez USB.
+* Zarządzanie wieloma urządzeniami jednocześnie.
+* Wykonywanie poleceń ADB.
+* Odczyt logcat.
+* Odczyt informacji systemowych.
+* Otwieranie ustawień systemowych.
+* Otwieranie ustawień sieciowych.
+* Zmiana języka systemowego.
+* Zarządzanie aktualizacjami OTA.
+* Włączanie debugowania USB.
+* Wykonywanie kopii obsługiwanych danych aplikacji.
+
+Firmware i flashowanie
+
+* Odczyt informacji o firmware.
+* Pobieranie firmware.
+* Wyszukiwanie firmware według modelu.
+* Wyszukiwanie firmware według regionu.
+* Wyszukiwanie firmware według wersji.
+* Rozpoznawanie plików firmware.
+* Rozpakowywanie archiwów firmware.
+* Weryfikacja sum kontrolnych MD5.
+* Weryfikacja sum kontrolnych SHA-256.
+* Flashowanie firmware.
+* Flashowanie całego pakietu firmware.
+* Flashowanie wybranych komponentów.
+* Flashowanie przez Fastboot.
+* Flashowanie przez Download Mode.
+* Flashowanie przez EDL.
+* Flashowanie przez BROM.
+* Flashowanie przez Preloader.
+* Flashowanie przez Sideload.
+* Obsługa plików Scatter.
+* Obsługa plików XML.
+* Obsługa plików PAC.
+* Obsługa plików KDZ.
+* Obsługa plików TAR.MD5.
+* Obsługa plików LZ4.
+* Obsługa plików IMG.
+* Obsługa plików ZIP.
+* Obsługa plików OFP.
+* Obsługa plików payload.bin.
+* Automatyczne rozpoznawanie wersji firmware.
+* Weryfikacja zgodności firmware z modelem.
+* Tworzenie raportu z flashowania.
+* Wykrywanie błędów podczas flashowania.
+* Naprawa przerwanego procesu aktualizacji.
+
+Pamięć i partycje
+
+* Odczyt tablicy GPT.
+* Analiza struktury partycji.
+* Wyświetlanie nazw partycji.
+* Wyświetlanie rozmiarów partycji.
+* Wyświetlanie adresów partycji.
+* Odczyt obrazów partycji.
+* Zapis obrazów partycji.
+* Tworzenie kopii zapasowych partycji.
+* Przywracanie partycji.
+* Porównywanie obrazów partycji.
+* Weryfikacja integralności obrazów.
+* Zarządzanie obrazami RAW.
+* Obsługa pamięci eMMC.
+* Obsługa pamięci UFS.
+* Obsługa pamięci NAND.
+* Obsługa pamięci NOR.
+* Obsługa pamięci SPI Flash.
+* Obsługa pamięci EEPROM.
+* Obsługa systemów EXT4.
+* Przeglądanie systemu plików.
+* Eksportowanie plików z partycji.
+* Importowanie plików do partycji w obsługiwanych warunkach.
+* Analiza uszkodzeń partycji.
+* Weryfikacja struktury pamięci.
+* Tworzenie pełnych obrazów pamięci.
+
+Kopie zapasowe i przywracanie
+
+* Tworzenie kopii firmware.
+* Przywracanie firmware.
+* Tworzenie kopii partycji.
+* Przywracanie partycji.
+* Tworzenie kopii konfiguracji urządzenia.
+* Przywracanie konfiguracji urządzenia.
+* Tworzenie kopii dostępnych danych użytkownika.
+* Eksportowanie logów serwisowych.
+* Importowanie kopii zapasowych.
+* Weryfikacja kopii zapasowych.
+* Porównywanie kopii zapasowych.
+* Archiwizacja danych serwisowych.
+
+Qualcomm
+
+* Rozpoznawanie chipsetów Qualcomm.
+* Diagnostyka połączenia EDL.
+* Obsługa protokołu Sahara.
+* Obsługa Firehose.
+* Odczyt informacji o pamięci.
+* Obsługa plików programmer.
+* Odczyt partycji.
+* Zapis partycji.
+* Tworzenie kopii QCN.
+* Przywracanie kopii QCN.
+* Analiza danych NV.
+* Odczyt informacji DIAG.
+* Analiza danych modemu.
+* Weryfikacja zgodności loadera.
+* Diagnostyka błędów EDL.
+
+MediaTek
+
+* Rozpoznawanie chipsetów MediaTek.
+* Obsługa BROM.
+* Obsługa Preloader.
+* Obsługa Meta Mode.
+* Analiza plików Scatter.
+* Odczyt informacji o pamięci.
+* Odczyt informacji o partycjach.
+* Flashowanie firmware.
+* Tworzenie kopii NVRAM.
+* Przywracanie kopii NVRAM.
+* Tworzenie kopii NVDATA.
+* Przywracanie kopii NVDATA.
+* Analiza danych RPMB.
+* Diagnostyka komunikacji MTK.
+* Weryfikacja zgodności plików firmware.
+
+Unisoc
+
+* Rozpoznawanie chipsetów Unisoc.
+* Obsługa trybu Download.
+* Odczyt informacji o urządzeniu.
+* Odczyt informacji o pamięci.
+* Obsługa plików PAC.
+* Flashowanie firmware.
+* Odczyt partycji.
+* Tworzenie kopii partycji.
+* Diagnostyka połączenia.
+* Analiza błędów flashowania.
+
+Samsung i pozostałe platformy
+
+* Odczyt informacji CSC.
+* Zmiana CSC w obsługiwanych urządzeniach.
+* Obsługa plików PIT.
+* Analiza tablicy partycji Samsung.
+* Obsługa firmware Odin.
+* Obsługa Exynos.
+* Obsługa Qualcomm w urządzeniach Samsung.
+* Obsługa MediaTek w urządzeniach Samsung.
+* Diagnostyka Download Mode.
+* Obsługa firmware Huawei.
+* Obsługa firmware Motorola.
+* Obsługa firmware Xiaomi.
+* Obsługa firmware Oppo.
+* Obsługa firmware Vivo.
+* Obsługa firmware Realme.
+* Obsługa firmware Tecno.
+* Obsługa firmware Infinix.
+* Obsługa firmware Nokia.
+* Obsługa firmware LG.
+
+Narzędzia serwisowe i naprawcze
+
+* Diagnostyka bootloopów.
+* Diagnostyka Soft Brick.
+* Analiza błędów uruchamiania.
+* Naprawa uszkodzonych plików systemowych w uprawnionych przypadkach.
+* Przywracanie oficjalnego firmware.
+* Diagnostyka problemów z aktualizacją.
+* Diagnostyka problemów z USB.
+* Diagnostyka problemów z ładowaniem.
+* Diagnostyka problemów z baterią.
+* Diagnostyka problemów z pamięcią.
+* Diagnostyka problemów z modemem.
+* Diagnostyka problemów z siecią.
+* Diagnostyka problemów z systemem.
+* Analiza logów awarii.
+* Generowanie raportów diagnostycznych.
+
+Sterowniki i środowisko
+
+* Instalacja sterowników USB.
+* Aktualizacja sterowników USB.
+* Weryfikacja sterowników.
+* Wykrywanie konfliktów sterowników.
+* Zarządzanie sterownikami ADB.
+* Zarządzanie sterownikami Fastboot.
+* Zarządzanie sterownikami Qualcomm.
+* Zarządzanie sterownikami MediaTek.
+* Zarządzanie sterownikami Unisoc.
+* Instalacja wymaganych bibliotek systemowych.
+* Diagnostyka portów COM.
+* Diagnostyka portów USB.
+* Zarządzanie konfiguracją połączeń.
+
+System programu i administracja
+
+* Historia podłączonych urządzeń.
+* Historia wykonanych operacji.
+* Rejestrowanie logów.
+* Eksportowanie raportów.
+* Automatyczne aktualizacje programu.
+* Aktualizowanie baz modeli.
+* Aktualizowanie baz firmware.
+* Zarządzanie licencjami.
+* Zarządzanie kontami użytkowników.
+* Zarządzanie profilami serwisowymi.
+* System wtyczek.
+* Automatyczne wykrywanie dostępnych modułów.
+* Konfiguracja interfejsu.
+* Wielojęzyczny interfejs.
+* System powiadomień.
+* Diagnostyka błędów programu.
+* Automatyczne zapisywanie logów.
+* Eksportowanie pełnego raportu naprawy.
+
+Kod wrzuć na github
+
+Zrób ładne, lekkie i nowoczesne GUI

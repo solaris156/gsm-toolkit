@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=GSM Toolkit
+Comment=Serwis telefonów: diagnostyka, firmware, partycje, kopie
+Exec=gsm-toolkit
+Icon=phone
+Terminal=false
+Categories=Utility;Development;

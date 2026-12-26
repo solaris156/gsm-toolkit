@@ -1,0 +1,178 @@
+"""Qualcomm: EDL (Sahara/Firehose przez bkerler/edl), DIAG/QCN/NV (pyserial + HDLC)."""
+from __future__ import annotations
+
+import time
+from pathlib import Path
+
+from gsm_toolkit.actions.base import DEVICE, EXTERNAL, FULL, HARDWARE, Action, Param, RunCtx, names_param, out_dir
+
+S = "qualcomm"
+QC_VID = 0x05C6
+LOADER = Param("loader", "Programmer (firehose *.elf/*.mbn)", "file", filter="Programmer (*.elf *.mbn *.bin)")
+MEMORY = Param("memory", "Pamięć", "choice", "", ["", "emmc", "ufs", "nand", "spinor"])
+PORT = Param("port", "Port DIAG (puste = auto)", placeholder="/dev/ttyUSB0")
+
+
+def _edl(c: RunCtx):
+    from gsm_toolkit.protocols.edl import EdlTool
+    return EdlTool(c.p("loader"), c.p("memory", ""))
+
+
+def _port(c: RunCtx) -> str:
+    from gsm_toolkit.protocols.serial_ports import find_port
+    p = c.p("port") or find_port(QC_VID)
+    if not p:
+        raise RuntimeError("Nie znaleziono portu DIAG Qualcomm (VID 05C6). Włącz tryb DIAG (np. setprop sys.usb.config diag,adb).")
+    return p
+
+
+def _chipset(c: RunCtx):
+    from gsm_toolkit.platforms.qualcomm import chipset_from_hwid, match_props
+    if c.p("hwid"):
+        return chipset_from_hwid(c.p("hwid"))
+    if c.device.get("transport") == "adb":
+        props = c.adb.getprop()
+        hw = " ".join(props.get(k, "") for k in ("ro.board.platform", "ro.hardware", "ro.soc.model", "ro.product.board"))
+        return {"chipset": match_props(hw) or "nie rozpoznano", "właściwości": hw}
+    return _edl(c).info(c.op)
+
+
+def _edl_diag(c: RunCtx):
+    from gsm_toolkit.protocols.modes import detect_all
+    from gsm_toolkit.protocols.usb_detect import usb_diagnostics
+    devs, errors = detect_all()
+    edl = [d.to_dict() for d in devs if d.mode == "edl"]
+    res = {"urządzenia_EDL": edl or "brak urządzenia 05c6:9008", "błędy_wykrywania": errors, "usb": usb_diagnostics()}
+    from gsm_toolkit.core.tools import TOOLS
+    res["narzędzie_edl"] = "dostępne" if TOOLS["edl"].available() else TOOLS["edl"].install_hint()
+    return res
+
+
+def _sahara(c: RunCtx):
+    from gsm_toolkit.protocols.edl import parse_sahara_hello
+    if c.p("hello"):
+        return parse_sahara_hello(c.path("hello").read_bytes())
+    return _edl(c).info(c.op)
+
+
+def _firehose(c: RunCtx):
+    return {"storage": _edl(c).storage_info(c.op)}
+
+
+def _programmer(c: RunCtx):
+    from gsm_toolkit.protocols.edl import validate_programmer
+    return validate_programmer(c.path("loader"), c.p("hwid", ""), c.p("pk_hash", ""))
+
+
+def _read(c: RunCtx):
+    from gsm_toolkit.storage.partitions import backup_partitions
+    names = names_param(c)
+    if not names:
+        raise ValueError("Podaj partycje")
+    return backup_partitions(_edl(c), names, c.op, "edl")
+
+
+def _write(c: RunCtx):
+    from gsm_toolkit.core.safety import check_partition_write
+    name = c.p("partition")
+    check_partition_write(name or "")
+    return _edl(c).write_partition(name, c.path("image"), c.op)
+
+
+def _qcn_backup(c: RunCtx):
+    from gsm_toolkit.protocols.diag import qcn_backup
+    serial = c.serial or c.p("serial", "")
+    out = Path(c.p("out") or out_dir(c, "outdir", "qcn") / f"qcn_{serial or 'dev'}_{time.strftime('%Y%m%d-%H%M%S')}.json")
+    return str(qcn_backup(_port(c), out, serial, ctx=c.op))
+
+
+def _qcn_restore(c: RunCtx):
+    from gsm_toolkit.protocols.diag import qcn_restore
+    serial = c.serial or c.p("serial", "")
+    return qcn_restore(_port(c), c.path("backup"), serial, c.op)
+
+
+def _nv(c: RunCtx):
+    from gsm_toolkit.protocols.diag import analyze_nv_backup
+    return analyze_nv_backup(c.path("backup"))
+
+
+def _diag_info(c: RunCtx):
+    from gsm_toolkit.protocols.diag import DiagPort
+    dp = DiagPort(_port(c))
+    try:
+        return {"wersja": dp.version(), "build_id": dp.build_id()}
+    finally:
+        dp.close()
+
+
+def _modem(c: RunCtx):
+    from gsm_toolkit.service.diagnostics import diagnose_modem
+    a = c.adb
+    props = a.getprop()
+    keys = [k for k in props if any(s in k for s in ("baseband", "radio", "modem", "ril", "telephony", "gsm."))]
+    return {"właściwości_modemu": {k: props[k] for k in sorted(keys)},
+            "diagnoza": diagnose_modem(props, a.shell("dumpsys telephony.registry | head -200", timeout=20)).to_dict()}
+
+
+def _loader_compat(c: RunCtx):
+    from gsm_toolkit.protocols.edl import validate_programmer
+    hwid, pk = c.p("hwid", ""), c.p("pk_hash", "")
+    if not hwid and c.p("query"):
+        info = _edl(c).info(c.op)
+        hwid, pk = info.get("hwid", ""), info.get("pk_hash", "")
+    return validate_programmer(c.path("loader"), hwid, pk)
+
+
+def _edl_errors(c: RunCtx):
+    from gsm_toolkit.protocols.edl import diagnose_edl_errors, parse_edl_output
+    text = c.p("text") or (c.path("log").read_text(errors="replace") if c.p("log") else "")
+    return {"rozpoznane": parse_edl_output(text), "diagnoza": diagnose_edl_errors(text) or ["Brak znanych błędów."]}
+
+
+ACTIONS = [
+    Action("qc.chipset", S, "Rozpoznawanie chipsetu Qualcomm", _chipset,
+           [Param("hwid", "HWID/MSM ID (opcjonalnie, np. 0x000c30e1)")], status=FULL,
+           description="Z HWID (Sahara) lub z właściwości ADB; baza MSM ID w platforms.qualcomm.",
+           covers=["Rozpoznawanie chipsetów Qualcomm."], module="platforms.qualcomm"),
+    Action("qc.edl_diag", S, "Diagnostyka połączenia EDL", _edl_diag, status=FULL,
+           covers=["Diagnostyka połączenia EDL."], module="protocols.modes, protocols.usb_detect"),
+    Action("qc.sahara", S, "Protokół Sahara (HELLO / info)", _sahara,
+           [Param("hello", "Zrzut pakietu HELLO (opcjonalnie)", "file"), LOADER, MEMORY], status=EXTERNAL,
+           description="Parser pakietu HELLO w Pythonie; komunikacja z urządzeniem przez bkerler/edl.",
+           covers=["Obsługa protokołu Sahara."], module="protocols.edl"),
+    Action("qc.firehose", S, "Firehose — informacje o pamięci", _firehose, [LOADER, MEMORY], status=EXTERNAL,
+           covers=["Obsługa Firehose.", "Odczyt informacji o pamięci."], module="protocols.edl (bkerler/edl)"),
+    Action("qc.programmer", S, "Plik programmer — analiza", _programmer,
+           [Param("loader", "Programmer", "file", required=True), Param("hwid", "HWID"), Param("pk_hash", "PK hash")],
+           status=FULL, covers=["Obsługa plików programmer."], module="protocols.edl.validate_programmer"),
+    Action("qc.read", S, "Odczyt partycji (EDL)", _read,
+           [Param("partitions", "Partycje", required=True), LOADER, MEMORY], status=EXTERNAL,
+           covers=["Odczyt partycji."], module="protocols.edl.read_partition"),
+    Action("qc.write", S, "Zapis partycji (EDL)", _write,
+           [Param("partition", "Partycja", required=True), Param("image", "Obraz", "file", required=True), LOADER, MEMORY],
+           dangerous=True, status=EXTERNAL, description="Automatyczna kopia przed zapisem; FRP/persist zablokowane.",
+           covers=["Zapis partycji."], module="protocols.edl.write_partition"),
+    Action("qc.qcn_backup", S, "Kopia QCN (NV przez DIAG)", _qcn_backup,
+           [PORT, Param("serial", "Numer seryjny (gdy brak urządzenia ADB)"), Param("out", "Plik", "save")],
+           status=HARDWARE, description="Kopia wiąże się z numerem seryjnym urządzenia.",
+           covers=["Tworzenie kopii QCN."], module="protocols.diag.qcn_backup"),
+    Action("qc.qcn_restore", S, "Przywracanie QCN (to samo urządzenie)", _qcn_restore,
+           [Param("backup", "Kopia QCN (JSON)", "file", required=True), PORT, Param("serial", "Numer seryjny")],
+           dangerous=True, status=HARDWARE,
+           description="Tylko na urządzenie źródłowe; elementy IMEI/MEID/ESN są zawsze pomijane.",
+           covers=["Przywracanie kopii QCN."], module="protocols.diag.qcn_restore"),
+    Action("qc.nv", S, "Analiza danych NV", _nv, [Param("backup", "Kopia QCN/NV (JSON)", "file", required=True)],
+           status=FULL, covers=["Analiza danych NV."], module="protocols.diag.analyze_nv_backup"),
+    Action("qc.diag", S, "Odczyt informacji DIAG", _diag_info, [PORT], status=HARDWARE,
+           covers=["Odczyt informacji DIAG."], module="protocols.diag.DiagPort"),
+    Action("qc.modem", S, "Analiza danych modemu", _modem, status=DEVICE,
+           covers=["Analiza danych modemu."], module="service.diagnostics.diagnose_modem"),
+    Action("qc.loader_compat", S, "Zgodność loadera z urządzeniem", _loader_compat,
+           [Param("loader", "Programmer", "file", required=True), Param("hwid", "HWID (opcjonalnie)"),
+            Param("pk_hash", "PK hash (opcjonalnie)"), Param("query", "Odczytaj HWID z urządzenia (EDL)", "bool", False)],
+           status=FULL, covers=["Weryfikacja zgodności loadera."], module="protocols.edl.validate_programmer"),
+    Action("qc.edl_errors", S, "Diagnostyka błędów EDL", _edl_errors,
+           [Param("log", "Log edl", "file"), Param("text", "lub wklej log", "multiline")], status=FULL,
+           covers=["Diagnostyka błędów EDL."], module="protocols.edl.diagnose_edl_errors"),
+]

@@ -1,0 +1,59 @@
+# GSM Toolkit
+
+Modułowa aplikacja desktopowa (Python 3.10+, PySide6/Qt6) dla serwisu telefonów: identyfikacja i diagnostyka,
+tryby i protokoły (ADB, Fastboot/fastbootd, EDL, BROM/Preloader, Unisoc, Samsung Download), zarządzanie
+aplikacjami, firmware i flashowanie, partycje, kopie zapasowe, Qualcomm, MediaTek, Unisoc, Samsung i inne platformy,
+narzędzia serwisowe, sterowniki oraz administracja programu.
+
+> **Uczciwie:** nic nie zostało przetestowane na fizycznym telefonie. Status „pełna” oznacza czysty Python
+> przetestowany na danych syntetycznych (pytest). Pozostałe funkcje wymagają urządzenia, narzędzi zewnętrznych
+> albo sprzętu.
+
+## Funkcje interfejsu
+- ciemny i jasny motyw (QSS), boczny pasek z 13 sekcjami katalogu oraz pulpit ze stanem narzędzi,
+- panel urządzenia z auto-wykrywaniem (USB VID/PID, ADB, Fastboot), konsola logów na żywo, pasek postępu, powiadomienia,
+- wszystkie długie operacje działają w wątkach (QThread), więc UI się nie blokuje,
+- język PL (domyślny) i EN.
+
+## Bezpieczeństwo
+- tryb **dry-run** jest domyślnie włączony; operacje zapisu, flashowania i przywracania wymagają potwierdzenia,
+- przed zapisem, tam gdzie to możliwe, tworzona jest automatyczna kopia; przywracanie NV/NVRAM/QCN działa tylko na tym samym urządzeniu,
+- **nie ma** obchodzenia FRP, zmiany IMEI ani obchodzenia blokad (zapis partycji frp/persistent/config jest zablokowany),
+- zarządzanie licencjami pominięto na życzenie użytkownika.
+
+## Instalacja (Debian/Ubuntu)
+```bash
+git clone https://github.com/solaris156/gsm-toolkit.git && cd gsm-toolkit
+./scripts/install_debian.sh      # apt (adb, fastboot, heimdall, ...), venv, reguły udev, grupy plugdev/dialout
+gsm-toolkit
+```
+Ręcznie: `python3 -m venv venv && . venv/bin/activate && pip install -r requirements.txt && python -m gsm_toolkit`.
+Narzędzia opcjonalne: `pip install edlclient mtkclient`, a także spd_dump, samloader i odin4 (status oraz instrukcje instalacji są na pulpicie).
+Windows: sekcja „Sterowniki i środowisko” podaje instrukcje dla sterowników (Google USB, Qualcomm, MediaTek, Unisoc, Samsung).
+
+## Testy
+```bash
+QT_QPA_PLATFORM=offscreen python3 -m pytest -q     # parsery, logika, pokrycie katalogu, smoke GUI
+python3 -m gsm_toolkit --smoke
+```
+
+## Struktura
+`gsm_toolkit/core` (konfiguracja, SQLite, logi, raporty, użytkownicy, profile, wtyczki, aktualizacje, i18n, bezpieczeństwo),
+`protocols` (adb, fastboot, edl, mtk, unisoc, heimdall, diag, usb, mtp), `firmware` (payload, sparse, tar.md5, lz4, scatter,
+rawprogram, pac, kdz, ofp, formaty producentów, dostawcy firmware), `storage` (gpt, ext4, obrazy, pamięć), `platforms`,
+`android`, `service`, `drivers`, `actions` (katalog akcji GUI), `gui`, `plugins` (przykładowa wtyczka).
+
+## Mapa funkcji
+Pełna tabela „punkt katalogu → akcja → moduł → status” jest w **[docs/MAPA_FUNKCJI.md](docs/MAPA_FUNKCJI.md)**
+(generowana przez `scripts/gen_feature_map.py`). Podsumowanie 260 punktów:
+
+| Status | Punktów |
+|---|---|
+| pełna (czysty Python, testy syntetyczne) | 98 |
+| wymaga urządzenia (ADB/Fastboot), nietestowana na telefonie | 104 |
+| przez narzędzie zewnętrzne, nietestowana na telefonie | 46 |
+| wymaga sprzętu, nietestowana | 11 |
+| pominięta na życzenie użytkownika (licencje) | 1 |
+
+## Licencja
+MIT

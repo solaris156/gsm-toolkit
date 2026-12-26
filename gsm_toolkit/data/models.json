@@ -1,0 +1,15 @@
+{
+  "_opis": "Przykładowa lokalna baza modeli (do rozbudowy / aktualizacji z pliku lub URL). Dane orientacyjne.",
+  "items": [
+    {"model": "SM-A525F", "brand": "Samsung", "name": "Galaxy A52", "chipset": "Snapdragon 720G (SM7125)", "platform": "qualcomm"},
+    {"model": "SM-A125F", "brand": "Samsung", "name": "Galaxy A12", "chipset": "Helio P35 (MT6765)", "platform": "mediatek"},
+    {"model": "SM-A035F", "brand": "Samsung", "name": "Galaxy A03", "chipset": "Unisoc T606", "platform": "unisoc"},
+    {"model": "SM-G991B", "brand": "Samsung", "name": "Galaxy S21", "chipset": "Exynos 2100", "platform": "exynos"},
+    {"model": "M1908C3JG", "brand": "Xiaomi", "name": "Redmi Note 8", "chipset": "Snapdragon 665 (SM6125)", "platform": "qualcomm"},
+    {"model": "M2006C3LG", "brand": "Xiaomi", "name": "Redmi 9A", "chipset": "Helio G25 (MT6762G)", "platform": "mediatek"},
+    {"model": "Pixel 6", "brand": "Google", "name": "Pixel 6", "chipset": "Google Tensor", "platform": "tensor"},
+    {"model": "CPH2239", "brand": "OPPO", "name": "A54", "chipset": "Helio P35 (MT6765)", "platform": "mediatek"},
+    {"model": "RMX3263", "brand": "Realme", "name": "C21Y", "chipset": "Unisoc T610", "platform": "unisoc"},
+    {"model": "TA-1316", "brand": "Nokia", "name": "Nokia C20", "chipset": "Unisoc SC9863A", "platform": "unisoc"}
+  ]
+}
